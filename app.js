@@ -40,59 +40,67 @@ async function entrarComSenha(pass) {
   if (!raw) await gravar();
   render(); window.onOpen(); atualizarFipe(); setTimeout(atualizarFipe, 6000); atualizarVivo(); saldoInfo = { estado: '' }; setTimeout(ligarSaldo, 400);
 }
-/* na primeira entrada com senha, oferece ligar a digital (uma vez só) */
+/* oferece a digital logo depois de entrar com a senha */
 async function oferecerDigital() {
-  if (temDigital() || localStorage.getItem('rumo_semdigital') || !window.PublicKeyCredential) return;
-  if (!await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(() => false) || locked || $('#dlg').open) return;
-  localStorage.setItem('rumo_semdigital', '1');
-  janela('Entrar com a digital?', '<p class="small mute">Da próxima vez o app já abre pedindo a sua digital. A senha continua valendo.</p>', () => { ativarDigital(); }, 'Ativar digital');
+  if (temDigital() || localStorage.getItem(BIO + '_nao') || location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+  if (!await window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable?.().catch(() => false) || locked || $('#dlg').open) return;
+  const d = $('#dlg');
+  d.innerHTML = '<form><h2>Entrar com a digital?</h2><p class="small mute">Na próxima vez, é só tocar o dedo. Quem souber o PIN ou o desenho da tela do celular também consegue entrar.</p><div class="acts"><button type="button" class="pri" id="sim">Ativar digital</button><button type="button" id="nao">Agora não</button></div></form>';
+  d.querySelector('#sim').onclick = () => { d.close(); ativarDigital(); };
+  d.querySelector('#nao').onclick = () => { localStorage.setItem(BIO + '_nao', '1'); d.close(); };
+  d.showModal();
 }
 function trancar() { locked = true; db = key = null; secret = ''; aberta = null; if ($('#dlg').open) $('#dlg').close(); $('#dlg').innerHTML = ''; window.onLock(); render(); }
 let visto = Date.now();
-['pointerdown', 'keydown', 'scroll'].forEach(e => addEventListener(e, () => { if (!locked && Date.now() - visto > 6e5) return trancar(); visto = Date.now(); }, { passive: true, capture: true }));
-const conferir = () => { if (!locked && Date.now() - visto > 6e5 && Date.now() - picking > 12e4) { trancar(); autoDigital(); } };
+const minutos = () => localStorage.getItem('rumo_min') === '5' ? 5 : 10, espera = () => minutos() * 6e4;
+['pointerdown', 'keydown', 'scroll'].forEach(e => addEventListener(e, () => { if (!locked && Date.now() - visto > espera()) return trancar(); visto = Date.now(); }, { passive: true, capture: true }));
+const conferir = () => { if (!locked && Date.now() - visto > espera() && Date.now() - picking > 12e4) trancar(); };
+addEventListener('pagehide', () => { if (!locked && Date.now() - picking > 12e4) trancar(); });
 setInterval(conferir, 20000); addEventListener('visibilitychange', conferir);
 
 /* ---------- digital (WebAuthn PRF) ---------- */
 const temDigital = () => !!localStorage.getItem(BIO);
-const PRF = new TextEncoder().encode('rumo-digital-v1');
 const prfKey = b => crypto.subtle.importKey('raw', b, 'AES-GCM', false, ['encrypt', 'decrypt']);
-async function prf(id) {
-  const c = await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{ type: 'public-key', id }], userVerification: 'required', extensions: { prf: { eval: { first: PRF } } } } });
-  const r = c.getClientExtensionResults().prf?.results?.first; if (!r) throw new Error('sem-prf'); return r;
+async function prf(id, s) {
+  const r = await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rpId: location.hostname, allowCredentials: [{ type: 'public-key', id }], userVerification: 'required', extensions: { prf: { eval: { first: s } } } } });
+  const out = r.getClientExtensionResults().prf?.results?.first; if (!out) throw new Error('sem-prf'); return out;
 }
+const motivo = e => e.message === 'sem-prf' ? 'sem-prf' : e.name || 'erro';
 async function ativarDigital() {
+  picking = Date.now();
   try {
-    picking = Date.now();
-    const c = await navigator.credentials.create({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: 'Rumo' }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'rumo', displayName: 'Rumo' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' }, extensions: { prf: {} } } });
+    const s = crypto.getRandomValues(new Uint8Array(32)), pass = secret;
+    const c = await navigator.credentials.create({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: 'Rumo', id: location.hostname }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'Rumo', displayName: 'Rumo' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' }, extensions: { prf: {} } } });
+    if (!c.getClientExtensionResults().prf?.enabled) throw new Error('sem-prf');
     const id = new Uint8Array(c.rawId), iv = crypto.getRandomValues(new Uint8Array(12));
-    const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await prfKey(await prf(id)), new TextEncoder().encode(secret));
-    localStorage.setItem(BIO, JSON.stringify({ id: b64(id), iv: b64(iv), data: b64(new Uint8Array(data)) }));
+    const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await prfKey(await prf(id, s)), new TextEncoder().encode(pass));
+    localStorage.setItem(BIO, JSON.stringify({ id: b64(id), s: b64(s), iv: b64(iv), data: b64(new Uint8Array(data)) }));
     render(); aviso('Digital ativada neste aparelho.');
-  } catch (e) { aviso(e.message === 'sem-prf' ? 'Este aparelho não permite entrar com a digital aqui.' : 'Não foi possível ativar a digital.'); }
+  } catch (e) { alert('Não deu para ativar a digital neste aparelho ou navegador. A senha continua funcionando. (código: ' + motivo(e) + ')'); }
+  picking = 0;
 }
-let pedindoDigital = false;
-async function entrarComDigital(auto) {
-  if (pedindoDigital || !locked) return;
-  pedindoDigital = true;
+async function entrarComDigital() {
+  let pass;
   try {
     const b = JSON.parse(localStorage.getItem(BIO));
-    const pass = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(b.iv) }, await prfKey(await prf(unb64(b.id))), unb64(b.data)));
+    const s = b.s ? unb64(b.s) : new TextEncoder().encode('rumo-digital-v1'); /* ativações antigas */
+    pass = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(b.iv) }, await prfKey(await prf(unb64(b.id), s)), unb64(b.data)));
     await entrarComSenha(pass);
-  } catch (e) { if (auto !== true) aviso('Não entrou com a digital. Use a senha.'); }
-  pedindoDigital = false;
+  } catch (e) { aviso('Não consegui ler a digital. Use a senha. (código: ' + motivo(e) + ')'); }
 }
-/* com a digital ligada, a tela de entrada já pede o dedo sozinha */
-const autoDigital = () => { if (locked && temDigital() && !document.hidden) entrarComDigital(true); };
-addEventListener('load', autoDigital);
+function esqueci() {
+  if (!confirm('Sem a senha não dá para ler os dados. Apagar TUDO deste aparelho e criar outra senha? Depois você pode importar um backup.')) return;
+  [KEY, BIO, BIO + '_nao', 'rumo_saldo', 'rumo_dono', 'rumo_fipe'].forEach(k => localStorage.removeItem(k)); render();
+}
 
 /* ---------- telas ---------- */
 function telaTrava() {
   const novo = !localStorage.getItem(KEY);
   $('#app').innerHTML = `<div class="lock"><form id="trava"><img class="logo" src="icon-192.png" alt=""><h1>Rumo</h1><p class="mute">${novo ? 'Suas metas de vida, num lugar só.<br>Crie uma senha. Ela protege seus dados e <b>não tem como recuperar</b>.' : 'Digite sua senha para entrar.'}</p>
+  ${!novo && temDigital() ? `<button type="button" class="pri" data-a="digital">${ic('digital')}Entrar com a digital</button>` : ''}
   <input id="s1" type="password" placeholder="Senha" aria-label="Senha" minlength="${novo ? 6 : 1}" required autocomplete="${novo ? 'new-password' : 'current-password'}">
   ${novo ? '<input id="s2" type="password" placeholder="Repita a senha" aria-label="Repita a senha" required autocomplete="new-password">' : ''}
-  <button class="pri">${novo ? 'Criar e entrar' : 'Entrar'}</button>${!novo && temDigital() ? `<button type="button" data-a="digital">${ic('digital')}Entrar com a digital</button>` : ''}</form></div>`;
+  <button class="pri">${novo ? 'Criar e entrar' : 'Entrar'}</button>${novo ? '' : '<button type="button" data-a="esqueci">Esqueci a senha</button>'}</form></div>`;
   $('#trava').onsubmit = async e => {
     e.preventDefault(); const p = $('#s1').value;
     if (novo && p !== $('#s2').value) return aviso('As senhas estão diferentes.');
@@ -234,7 +242,7 @@ function ajustes() {
   return cab('Ajustes') + `<div class="grid">${window.cloudBox ? window.cloudBox() : ''}
   <section class="card"><h2>Aparência</h2><div class="acts">${CORES.map(c => `<button data-a="cor" data-f="${c[0]}" aria-pressed="${(localStorage.getItem('rumo_cor') || 'verde') === c[0]}"><i style="width:16px;height:16px;border-radius:9px;background:${c[2]}"></i>${c[1]}</button>`).join('')}</div><div class="acts"><button data-a="perfil">Minha idade</button>${convite ? '<button class="pri" data-a="instalar">Instalar no aparelho</button>' : ''}</div></section>
   <section class="card"><h2>Backup</h2><p class="small mute">Guarde uma cópia ou leve para outro aparelho.</p><div class="acts"><button data-a="exportar">Exportar arquivo</button><button data-a="importar">Importar arquivo</button></div></section>
-  <section class="card"><h2>Segurança</h2><p class="small mute">Bloqueia ao fechar, ao atualizar e após 10 minutos sem uso.</p><div class="acts">${temDigital() ? '<button data-a="tirarDigital">Desativar digital</button>' : window.PublicKeyCredential ? `<button data-a="ativarDigital">${ic('digital')}Ativar digital</button>` : ''}<button data-a="senha">Trocar senha</button><button data-a="trancar">${ic('cadeado')}Bloquear agora</button></div></section>
+  <section class="card"><h2>Segurança</h2><p class="small mute">Bloqueia ao fechar, ao atualizar e após o tempo sem uso.</p><div class="acts">${[5, 10].map(n => `<button data-a="minutos" data-f="${n}" aria-pressed="${minutos() === n}">${n} minutos</button>`).join('')}</div><div class="acts">${temDigital() ? '<button data-a="tirarDigital">Desativar digital</button>' : window.PublicKeyCredential ? `<button data-a="ativarDigital">${ic('digital')}Ativar digital</button>` : ''}<button data-a="senha">Trocar senha</button><button data-a="trancar">${ic('cadeado')}Bloquear agora</button></div></section>
   <section class="card"><h2>Ajuda</h2>${AJUDA.map(a => `<details><summary>${a[0]}</summary><p class="small">${a[1]}</p></details>`).join('')}</section></div>`;
 }
 const NAV = [['inicio', 'Início', 'casa'], ['metas', 'Metas', 'alvo'], ['ideias', 'Ideias', 'ideia'], ['guia', 'Guia', 'guia'], ['revisao', 'Revisão', 'ciclo']];
@@ -411,7 +419,8 @@ const A = {
   voltar: () => { aberta = null; render(); },
   filtro: e => { filtro = e.f; render(); },
   tema: () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; localStorage.setItem('rumo_tema', t); },
-  trancar, digital: () => entrarComDigital(), ativarDigital, importar,
+  trancar, digital: () => entrarComDigital(), esqueci,
+  minutos: d => { localStorage.setItem('rumo_min', d.f); render(); }, ativarDigital, importar,
   tirarDigital: () => { localStorage.removeItem(BIO); render(); aviso('Digital desativada.'); },
   fechar: () => $('#dlg').close(),
   nova: () => editar({ tipo: 'dinheiro', area: 'Finanças' }),
@@ -441,8 +450,9 @@ const A = {
   icsAno: e => { baixar('balanco-' + e.f + '.ics', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rumo//PT', 'BEGIN:VEVENT', 'UID:balanco-' + e.f + '@rumo', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART;VALUE=DATE:' + e.f + '1220', 'DTEND;VALUE=DATE:' + e.f + '1221', 'SUMMARY:Rumo: deu certo o que planejei para ' + e.f + '?', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Balanço do ano', 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'), 'text/calendar'); aviso('Abra o arquivo para salvar no Calendário.'); },
   ics: (e, m) => { const d = m.prazo.replace(/-/g, ''), f = dia(m.prazo); f.setDate(f.getDate() + 1); const t = m.titulo.replace(/([\\;,])/g, '\\$1').replace(/\r?\n/g, ' ');
     baixar('prazo-meta.ics', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rumo//PT', 'BEGIN:VEVENT', 'UID:' + m.id + '@rumo', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + hoje(f).replace(/-/g, ''), 'SUMMARY:Prazo: ' + t, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Prazo chegando', 'TRIGGER:-P7D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'), 'text/calendar'); aviso('Abra o arquivo para salvar no Calendário.'); },
-  senha: () => janela('Trocar senha', campo('Senha atual', 'a', '', 'type="password" required') + campo('Nova senha (6 ou mais)', 'n', '', 'type="password" required minlength="6"') + '<p class="small mute">No outro aparelho, o app vai pedir a nova senha.</p>', async v => {
-    if (v.a !== secret) { aviso('Senha atual incorreta.'); return false; }
+  senha: () => janela('Trocar senha', campo('Senha atual', 'a', '', 'type="password" required') + campo('Nova senha (6 ou mais)', 'n', '', 'type="password" required minlength="6"') + campo('Repita a nova', 'r', '', 'type="password" required') + '<p class="small mute">No outro aparelho, o app vai pedir a nova senha.</p>', async v => {
+    if (v.a !== secret) { alert('Senha atual incorreta.'); return false; }
+    if (v.n !== v.r) { alert('As senhas novas estão diferentes.'); return false; }
     salt = crypto.getRandomValues(new Uint8Array(16)); key = await makeKey(v.n, salt); secret = v.n; localStorage.removeItem(BIO); window.onSenha?.(); await salvar('Senha trocada.');
   })
 };
