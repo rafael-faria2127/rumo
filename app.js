@@ -38,7 +38,7 @@ async function entrarComSenha(pass) {
   const data = raw ? await abrirCofre(raw, k) : vazio();
   salt = s; key = k; db = data; secret = pass; locked = false; visto = Date.now();
   if (!raw) await gravar();
-  render(); window.onOpen(); atualizarFipe(); setTimeout(atualizarFipe, 6000); atualizarVivo(); saldoInfo = { estado: '' }; setTimeout(ligarSaldo, 400);
+  render(); window.onOpen(); atualizarFipe(); setTimeout(atualizarFipe, 6000); atualizarVivo(); atualizarIdade(); saldoInfo = { estado: '' }; setTimeout(ligarSaldo, 400);
 }
 /* oferece a digital logo depois de entrar com a senha */
 async function oferecerDigital() {
@@ -228,9 +228,11 @@ function guia() {
   return cab('Guia') + `<p class="mute">Números para se situar. Não são regra nem meta obrigatória.</p><div class="grid">
   <section class="card"><h2>Você</h2><p class="small">${i ? i + ' anos' : 'Informe sua idade para contextualizar os números.'}</p>${m || '<p class="small mute">Crie metas em dinheiro e registre valores para ver sua mediana aqui.</p>'}<div class="acts"><button data-a="perfil">${i ? 'Mudar idade' : 'Informar idade'}</button></div></section>
   </div>
-  <div class="chips" style="margin-top:16px">${NUMEROS.map((t, k) => `<button data-a="tema_guia" data-f="${k}" aria-pressed="${k === tema}">${esc(t.tema)}</button>`).join('')}</div>
+  ${guiaIdade(i)}
+  <h2>Outros números, por tema</h2>
+  <div class="chips">${NUMEROS.map((t, k) => `<button data-a="tema_guia" data-f="${k}" aria-pressed="${k === tema}">${esc(t.tema)}</button>`).join('')}</div>
   ${guiaVivo(NUMEROS[tema].tema, i)}
-  <h2>Pesquisas guardadas (não mudam sozinhas)</h2><div class="grid">${NUMEROS[tema].itens.map(n => `<section class="card"><small class="tag">${esc(n.medida)}</small><div class="big" style="margin-top:8px">${esc(n.valor)}</div><p style="margin:4px 0">${esc(n.indicador)}</p><small class="mute">${esc(n.recorte)} · ${esc(n.ano)}<br><a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">${esc(n.fonte)}</a>${n.resumo ? ' · visto só no resumo da busca' : ''}</small></section>`).join('')}</div>
+  <h2>Pesquisas guardadas (não mudam sozinhas)</h2>${[false, true].map(media => { const l = NUMEROS[tema].itens.filter(n => /^média/.test(n.medida) === media).sort((a, b) => /mediana|moda/.test(b.medida) - /mediana|moda/.test(a.medida)); if (!l.length) return ''; const g = `<div class="grid">${l.map(n => `<section class="card"><small class="tag">${esc(n.medida)}</small><div class="big" style="margin-top:8px">${esc(n.valor)}</div><p style="margin:4px 0">${esc(n.indicador)}</p><small class="mute">${esc(n.recorte)} · ${esc(n.ano)}<br><a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">${esc(n.fonte)}</a>${n.resumo ? ' · visto só no resumo da busca' : ''}</small></section>`).join('')}</div>`; return media ? `<details class="medias"><summary>Ver as médias (puxadas para cima por salários altos)</summary>${g}</details>` : g; }).join('')}
   ${NUMEROS[tema].falta ? `<div class="card" style="margin-top:12px"><b>O que não achei</b><p class="small mute">${esc(NUMEROS[tema].falta)}</p></div>` : ''}
   <div class="grid" style="margin-top:12px"><section class="card"><h2>Como criar uma boa meta</h2>${DICAS.map(d => `<details><summary>${esc(d[0])}</summary><p class="small">${esc(d[1])}</p></details>`).join('')}</section></div>`;
 }
@@ -408,6 +410,7 @@ function importar() {
 function apagar(lista, id, msg) { db[lista] = db[lista].filter(x => x.id !== id); db.apagados[id] = Date.now(); salvar(msg); }
 
 const A = {
+  idadeSel: d => { idadeSel = d.f; render(); }, localSel: d => { localSel = d.f; render(); }, sexoSel: d => { sexoSel = d.f; render(); }, atualizarIdade: () => atualizarIdade(true),
   filtroIdeia: e => { filtroIdeia = e.f; render(); },
   tema_guia: e => { tema = +e.f; render(); },
   usarIdeia: e => { const x = IDEIAS[+e.f]; db.metas.push({ id: uid(), criada: hoje(), titulo: x.titulo, area: x.area, tipo: x.tipo, alvo: x.tipo === 'habito' ? 0 : x.alvo, inicio: 0, vezes: x.tipo === 'habito' ? Math.min(7, x.alvo || 3) : 1, unidade: x.unidade || '', porque: x.porque, lancs: [], dias: [], passos: x.etapas.map(nome => ({ id: uid(), nome })), t: Date.now() }); salvar('Meta adicionada.'); },

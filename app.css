@@ -58,3 +58,15 @@ details{border-top:1px solid var(--line);padding:4px 0}summary{min-height:48px;d
 nav button{min-width:0}nav button i{padding:3px 14px}
 
 a.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border:1px solid var(--line);border-radius:24px;color:var(--pri);font-weight:600;text-decoration:none}
+
+/* responsivo: textos longos quebram linha em vez de espremer o rótulo */
+.row{flex-wrap:wrap}.row>span:not(.tag){flex:1 1 8em;overflow-wrap:break-word}.row>b{margin-left:auto;text-align:right;max-width:100%}
+.titulo{margin:0 0 10px;font-weight:700}
+.par{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:8px}.par>div{min-width:0}
+.num{font-size:clamp(1.25rem,1rem + 1.2vw,1.7rem);font-weight:800;line-height:1.2;margin:6px 0 2px;overflow-wrap:break-word}
+.card>small.mute{display:block;margin-top:4px}
+.par.texto{grid-template-columns:1fr}.par.texto .num{font-size:1.2rem}
+.medias{margin-top:12px}.medias>summary{margin-bottom:8px}
+h1,h2,p,.big{overflow-wrap:break-word}
+@media(max-width:420px){main{padding-left:12px;padding-right:12px}.card{padding:14px}.chips button{padding-left:12px;padding-right:12px}}
+@media(min-width:1280px){main{max-width:1400px;margin-left:max(104px,calc((100% - 1400px)/2))}}

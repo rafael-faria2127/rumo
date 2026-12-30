@@ -87,11 +87,12 @@ function cartaoVivo(x, faixa) {
   const todas = x.idade ? `<details><summary>Todas as idades</summary>${d.l.map(l => `<div class="row small"><span>${esc(l.idade)} · ${esc(l.local)}</span><b>${esc(fmtVivo(x.fmt, l.v))}</b></div>`).join('')}</details>` : '';
   return `<section class="card"><p style="margin-top:0"><b>${x.titulo}</b></p>${x.idade ? `<span class="tag">${esc(faixa)}</span>` : ''}${linhas}${todas}${fonte}</section>`;
 }
+const MEDIAS = ['renda', 'media', 'salcid'];
 function guiaVivo(tema, anos) {
   const minha = anos ? faixaDe(anos) : '18 a 24 anos', faixa = faixaSel || minha;
   const l = VIVO.filter(x => x.tema === tema);
   const q = encodeURIComponent(`${tema} jovens de ${faixa} Brasil ${new Date().getFullYear()}`);
   return `<section class="card" style="margin-bottom:12px"><h2>Mais recente sobre ${esc(tema.toLowerCase())}</h2><p class="small mute">Abre uma busca só com o que saiu no último ano, para ${esc(faixa)}.</p><div class="acts"><a class="btn" href="https://www.google.com/search?q=${q}&tbs=qdr:y&hl=pt-BR" target="_blank" rel="noopener noreferrer">Pesquisar na internet</a><a class="btn" href="https://news.google.com/search?q=${q}&hl=pt-BR&gl=BR&ceid=BR%3Apt-419" target="_blank" rel="noopener noreferrer">Ver notícias</a></div></section>
   ${l.some(x => x.idade) ? `<div class="chips">${FAIXAS.map(f => `<button data-a="faixa" data-f="${f}" aria-pressed="${f === faixa}">${f}${f === minha ? ' (sua)' : ''}</button>`).join('')}</div>` : ''}
-  ${l.length ? `<h2>Atualizado sozinho, todo dia</h2><div class="grid">${l.map(x => cartaoVivo(x, faixa)).join('')}</div><div class="acts"><button data-a="atualizarVivo">Atualizar agora</button></div><p class="small mute">Cada órgão publica no seu ritmo: o app confere todo dia e mostra o período de cada número. Mediana e moda por idade não são publicadas nessas fontes.</p>` : ''}`;
+  ${l.length ? `<h2>Atualizado sozinho, todo dia</h2><div class="grid">${l.filter(x => !MEDIAS.includes(x.id)).map(x => cartaoVivo(x, faixa)).join('')}</div>${l.some(x => MEDIAS.includes(x.id)) ? `<details class="medias"><summary>Ver as médias (puxadas para cima por salários altos)</summary><div class="grid">${l.filter(x => MEDIAS.includes(x.id)).map(x => cartaoVivo(x, faixa)).join('')}</div></details>` : ''}<div class="acts"><button data-a="atualizarVivo">Atualizar agora</button></div><p class="small mute">Cada órgão publica no seu ritmo: o app confere todo dia e mostra o período de cada número.</p>` : ''}`;
 }

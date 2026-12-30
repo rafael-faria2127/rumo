@@ -1,0 +1,24 @@
+name: Mediana e moda por idade
+on:
+  schedule:
+    - cron: '37 9 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['scripts/pnad.py', '.github/workflows/idade.yml']
+permissions:
+  contents: write
+concurrency: idade
+jobs:
+  calcular:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/pnad.py
+      - run: |
+          git add dados-idade.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Dados por idade: trimestre novo do IBGE'
+          git push
