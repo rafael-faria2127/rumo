@@ -38,7 +38,7 @@ async function entrarComSenha(pass) {
   const data = raw ? await abrirCofre(raw, k) : vazio();
   salt = s; key = k; db = data; secret = pass; locked = false; visto = Date.now();
   if (!raw) await gravar();
-  render(); window.onOpen(); atualizarFipe(); setTimeout(atualizarFipe, 6000); atualizarVivo();
+  render(); window.onOpen(); atualizarFipe(); setTimeout(atualizarFipe, 6000); atualizarVivo(); saldoInfo = { estado: '' }; setTimeout(ligarSaldo, 400);
 }
 function trancar() { locked = true; db = key = null; secret = ''; aberta = null; if ($('#dlg').open) $('#dlg').close(); $('#dlg').innerHTML = ''; window.onLock(); render(); }
 let visto = Date.now();
@@ -118,6 +118,7 @@ function inicio() {
   const doAno = at.filter(m => m.anual).sort((a, b) => a.anual.localeCompare(b.anual));
   const balancos = doAno.filter(m => pedeBalanco(m));
   return cab('Início') + `<div class="grid">
+  ${saldoInfo.estado === 'senha' && metaPatrimonio() ? '<section class="card"><h2>Ligar o saldo do app financeiro</h2><p class="small mute">A senha dele é diferente. Informe uma vez.</p><button class="pri" data-a="saldoSenha">Informar senha</button></section>' : ''}
   ${balancos.length ? `<section class="card hero" style="display:block"><h2>Fim de ano: deu certo?</h2>${balancos.map(m => `<div class="row"><span>${esc(m.titulo)}</span><button data-a="balanco" data-id="${m.id}">Responder</button></div>`).join('')}</section>` : ''}
   <section class="card hero">${anel(geral, 'Progresso geral')}<div><div class="big">${at.length} ${at.length === 1 ? 'meta ativa' : 'metas ativas'}</div><div>${feitas.length} ${feitas.length === 1 ? 'conquista' : 'conquistas'}</div>${porMes ? `<div class="small mute">Maior meta em dinheiro pede ${rs(porMes)} por mês</div>` : ''}</div></section>
   <section class="card"><h2>Próximos passos</h2>${prox.map(([m, p]) => `<div class="row"><button class="check" data-a="passo" data-id="${m.id}" data-p="${p.id}" aria-label="Concluir ${esc(p.nome)}">${ic('nao')}</button><span>${esc(p.nome)}<br><small class="mute">${esc(m.titulo)}</small></span></div>`).join('') || '<p class="mute">Abra uma meta e adicione etapas. A próxima de cada uma aparece aqui.</p>'}</section>
@@ -153,7 +154,8 @@ function detalhe(m) {
   const ult = Array.from({ length: 28 }, (_, i) => { const d = dia(semana()); d.setDate(d.getDate() - 21 + i); return hoje(d); });
   return `<header><button class="icon" data-a="voltar" aria-label="Voltar">${ic('volta')}</button><h1>${esc(m.titulo)}</h1></header><div class="grid">
   <section class="card hero">${anel(p, 'Progresso')}<div><div class="big">${resumo(m)}</div><span class="tag">${esc(m.area)}</span>${m.prazo ? `<div class="small">Prazo: ${dataBR(m.prazo)}</div>` : ''}${r ? `<div class="small ${SIT[r.situacao][0]}">${SIT[r.situacao][1]}</div>` : ''}${r && r.porMes ? `<div class="small">${m.tipo === 'dinheiro' ? 'Guardar' : 'Fazer'} ${valorTxt(m, Math.ceil(r.porMes * 100) / 100)} por mês</div>` : ''}</div></section>
-  ${medida ? `<section class="card"><h2>Registros</h2>${!m.feita ? `<button class="pri" data-a="lancar" data-id="${m.id}">${ic('mais')}Registrar</button>` : ''}${((ls, linha) => ls.slice(0, 5).map(linha).join('') + (ls.length > 5 ? `<details><summary>Ver todos (${ls.length})</summary>${ls.slice(5).map(linha).join('')}</details>` : ''))(lancs(m).reverse(), l => `<div class="row"><span>${l.saldo ? 'Valor atual: ' : l.v >= 0 ? '+ ' : ''}${valorTxt(m, l.v)}<br><small class="mute">${dataBR(l.data)}${l.nota ? ' · ' + esc(l.nota) : ''}</small></span><button class="icon" data-a="delLanc" data-id="${m.id}" data-p="${l.id}" aria-label="Apagar registro">${ic('x')}</button></div>`)}</section>${grafico(m)}` : ''}
+  ${medida ? `<section class="card"><h2>Registros</h2>${!m.feita && !ligadaSaldo(m) ? `<button class="pri" data-a="lancar" data-id="${m.id}">${ic('mais')}Registrar</button>` : ''}${((ls, linha) => ls.slice(0, 5).map(linha).join('') + (ls.length > 5 ? `<details><summary>Ver todos (${ls.length})</summary>${ls.slice(5).map(linha).join('')}</details>` : ''))(lancs(m).reverse(), l => `<div class="row"><span>${l.saldo ? 'Valor atual: ' : l.v >= 0 ? '+ ' : ''}${valorTxt(m, l.v)}<br><small class="mute">${dataBR(l.data)}${l.nota ? ' · ' + esc(l.nota) : ''}</small></span><button class="icon" data-a="delLanc" data-id="${m.id}" data-p="${l.id}" aria-label="Apagar registro">${ic('x')}</button></div>`)}</section>${grafico(m)}` : ''}
+  ${m === metaPatrimonio() ? caixaSaldo(m) : ''}
   ${m.tipo === 'dinheiro' && (m.bens?.length || /patrim/.test(norm(m.titulo))) ? caixaBens(m) : ''}
   ${m.tipo === 'habito' ? `<section class="card"><h2>Últimas 4 semanas</h2><div style="display:grid;grid-template-columns:repeat(7,1fr)">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(d => `<small class="mute" style="text-align:center">${d}</small>`).join('')}${ult.map(d => { const on = (m.dias || []).includes(d); return `<button class="check ${on ? 'on' : ''}" style="width:100%" data-a="habito" data-id="${m.id}" data-d="${d}" aria-pressed="${on}" aria-label="${dataBR(d)}" ${d > hoje() ? 'disabled style="opacity:.25"' : ''}>${ic(on ? 'ok' : 'nao')}</button>`; }).join('')}</div></section>` : ''}
   <section class="card"><h2>Etapas</h2>${(m.passos || []).map(s => `<div class="row ${s.ok ? 'done' : ''}"><button class="check ${s.ok ? 'on' : ''}" data-a="passo" data-id="${m.id}" data-p="${s.id}" aria-pressed="${!!s.ok}" aria-label="${esc(s.nome)}">${ic(s.ok ? 'ok' : 'nao')}</button><span class="t">${esc(s.nome)}</span><button class="icon" data-a="delPasso" data-id="${m.id}" data-p="${s.id}" aria-label="Apagar etapa">${ic('x')}</button></div>`).join('')}<form id="novoPasso" class="row"><input id="np" placeholder="Nova etapa" aria-label="Nova etapa" maxlength="200" required><button class="icon pri" aria-label="Adicionar etapa">${ic('mais')}</button></form></section>
@@ -212,7 +214,7 @@ function guia() {
 const CORES = [['verde', 'Verde', '#0f6b35'], ['azul', 'Azul', '#2f46c8'], ['roxo', 'Roxo', '#5b2bb5'], ['laranja', 'Laranja', '#a84300'], ['grafite', 'Grafite', '#3a434f']];
 let convite = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; if (!locked && tela === 'ajustes') render(); });
-const AJUDA = [['Moto e carro', 'Abra a meta de patrimônio e toque em Adicionar veículo. O valor segue a Tabela FIPE e é conferido quando você abre o app com internet. Se ainda deve algo, informe para descontar.'], ['Como começar', 'Toque em Nova meta. Escolha um modelo ou escreva o seu. Depois abra a meta e adicione etapas pequenas.'], ['Metas do ano', 'Em Acompanhamento, escolha "Só perguntar no fim do ano". A meta não cobra nada; em dezembro o app pergunta se deu certo.'], ['Os 4 tipos de meta', 'Dinheiro: valor e prazo. Número: quantidade, como livros ou horas. Etapas: uma lista para marcar. Hábito: quantas vezes por semana.'], ['Somar ou informar o valor atual', 'Em Registrar, "Somar" é um aporte novo. "Valor atual" substitui o total, bom para patrimônio e investimentos.'], ['Celular e PC', 'Entre com a mesma conta Google e a mesma senha nos dois. O app funciona sem internet e envia depois.'], ['Backup', 'Exporte de vez em quando. O arquivo exportado não é protegido por senha: guarde em lugar seguro.'], ['Instalar no celular', 'No Chrome, abra o menu e toque em "Instalar app" ou "Adicionar à tela inicial".'], ['Esqueci a senha', 'Não há como recuperar. Apague os dados do site no navegador e importe seu último backup.']];
+const AJUDA = [['Saldo do app financeiro', 'A meta de patrimônio usa o saldo de hoje do seu app Saldo, mais os veículos. É lido toda vez que você abre o Rumo. No mesmo navegador funciona direto; em outro aparelho, entre com a mesma conta Google.'], ['Moto e carro', 'Abra a meta de patrimônio e toque em Adicionar veículo. O valor segue a Tabela FIPE e é conferido quando você abre o app com internet. Se ainda deve algo, informe para descontar.'], ['Como começar', 'Toque em Nova meta. Escolha um modelo ou escreva o seu. Depois abra a meta e adicione etapas pequenas.'], ['Metas do ano', 'Em Acompanhamento, escolha "Só perguntar no fim do ano". A meta não cobra nada; em dezembro o app pergunta se deu certo.'], ['Os 4 tipos de meta', 'Dinheiro: valor e prazo. Número: quantidade, como livros ou horas. Etapas: uma lista para marcar. Hábito: quantas vezes por semana.'], ['Somar ou informar o valor atual', 'Em Registrar, "Somar" é um aporte novo. "Valor atual" substitui o total, bom para patrimônio e investimentos.'], ['Celular e PC', 'Entre com a mesma conta Google e a mesma senha nos dois. O app funciona sem internet e envia depois.'], ['Backup', 'Exporte de vez em quando. O arquivo exportado não é protegido por senha: guarde em lugar seguro.'], ['Instalar no celular', 'No Chrome, abra o menu e toque em "Instalar app" ou "Adicionar à tela inicial".'], ['Esqueci a senha', 'Não há como recuperar. Apague os dados do site no navegador e importe seu último backup.']];
 function ajustes() {
   return cab('Ajustes') + `<div class="grid">${window.cloudBox ? window.cloudBox() : ''}
   <section class="card"><h2>Aparência</h2><div class="acts">${CORES.map(c => `<button data-a="cor" data-f="${c[0]}" aria-pressed="${(localStorage.getItem('rumo_cor') || 'verde') === c[0]}"><i style="width:16px;height:16px;border-radius:9px;background:${c[2]}"></i>${c[1]}</button>`).join('')}</div><div class="acts"><button data-a="perfil">Minha idade</button>${convite ? '<button class="pri" data-a="instalar">Instalar no aparelho</button>' : ''}</div></section>
@@ -375,7 +377,7 @@ function importar() {
       const agora = Date.now();
       /* o que vem do arquivo volta a valer, mesmo que tenha sido apagado aqui */
       for (const k of ['metas', 'revisoes', 'rodas']) for (const x of d[k] || []) { x.t = x.t || agora; if (db.apagados[x.id]) x.t = agora; delete db.apagados[x.id]; }
-      if (d.perfil) d.perfil.t = agora; db = mesclar(db, d); tela = 'inicio'; aberta = null; salvar('Arquivo importado.').then(() => { localStorage.removeItem('rumo_fipe'); atualizarFipe(); });
+      if (d.perfil) d.perfil.t = agora; db = mesclar(db, d); tela = 'inicio'; aberta = null; salvar('Arquivo importado.').then(() => { localStorage.removeItem('rumo_fipe'); atualizarFipe(); ligarSaldo(); });
     } catch (e) { aviso('Este arquivo não é um backup do Rumo.'); }
   };
   picking = Date.now(); i.click();
@@ -403,6 +405,10 @@ const A = {
   novoBem: (e, m) => novoBem(m),
   delBem: (e, m) => { if (!confirm('Remover este bem do patrimônio?')) return; m.bens = m.bens.filter(x => x.id !== e.p); toca(m); salvar('Bem removido.'); },
   fipeAgora: () => atualizarFipe(true),
+  saldoAgora: () => ligarSaldo(true),
+  saldoSenha: () => pedirSenhaSaldo(),
+  saldoLigar: (e, m) => { m.semSaldo = false; toca(m); salvar('Ligado.').then(() => ligarSaldo(true)); },
+  saldoDesligar: (e, m) => { m.semSaldo = true; toca(m); localStorage.removeItem('rumo_saldo'); salvar('Desligado.'); },
   atualizarVivo: () => { atualizarVivo(true); render(); },
   faixa: e => { faixaSel = e.f; render(); },
   passo: (e, m) => { const p = m.passos.find(x => x.id === e.p); p.ok = !p.ok; toca(m); salvar(p.ok ? 'Etapa concluída.' : ''); },
@@ -429,7 +435,7 @@ function clique(e) {
   const t = e.target.closest('[data-a]'); if (!t) return;
   const fn = A[t.dataset.a]; if (!fn) return;
   const id = t.dataset.id;
-  if (!locked && id && ['abrir', 'editar', 'lancar', 'passo', 'delPasso', 'delLanc', 'novoBem', 'delBem', 'habito', 'concluir', 'reabrir', 'apagar', 'ics', 'balanco'].includes(t.dataset.a) && !db.metas.some(m => m.id === id)) return;
+  if (!locked && id && ['abrir', 'editar', 'lancar', 'passo', 'delPasso', 'delLanc', 'novoBem', 'delBem', 'saldoLigar', 'saldoDesligar', 'habito', 'concluir', 'reabrir', 'apagar', 'ics', 'balanco'].includes(t.dataset.a) && !db.metas.some(m => m.id === id)) return;
   fn(t.dataset, !locked && db.metas.find(m => m.id === id));
 }
 addEventListener('click', clique);

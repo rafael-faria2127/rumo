@@ -61,6 +61,7 @@ async function sincroniza() {
     if (JSON.stringify(junto) !== antes) { db = junto; await gravar(); }
     msg = 'Salvo na nuvem às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     redesenha();
+    ligarSaldo();
   } catch (e) {
     if (e.message === 'mudou') return agenda(1000);
     console.warn(e);
