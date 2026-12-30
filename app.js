@@ -127,7 +127,7 @@ addEventListener('visibilitychange', () => { if (document.hidden && aberto) fech
 /* ---------- telas ---------- */
 function telaTrava() {
   const novo = !localStorage.getItem(KEY);
-  $('#app').innerHTML = `<div class="lock"><form id="trava"><img class="logo" src="icon-192.png" alt=""><h1>Rumo</h1><p class="mute">${novo ? 'Suas metas de vida, num lugar só.<br>Crie uma senha. Ela protege seus dados e <b>não tem como recuperar</b>.' : 'Digite sua senha para entrar.'}</p>
+  $('#app').innerHTML = `<div class="lock"><form id="trava"><img class="logo" src="icon-192-v2.png" alt=""><h1>Rumo</h1><p class="mute">${novo ? 'Suas metas de vida, num lugar só.<br>Crie uma senha. Ela protege seus dados e <b>não tem como recuperar</b>.' : 'Digite sua senha para entrar.'}</p>
   ${!novo && temDigital() ? `<button type="button" class="pri" data-a="digital">${ic('digital')}Entrar com a digital</button>` : ''}
   <input id="s1" type="password" placeholder="Senha" aria-label="Senha" minlength="${novo ? 6 : 1}" required autocomplete="${novo ? 'new-password' : 'current-password'}">
   ${novo ? '<input id="s2" type="password" placeholder="Repita a senha" aria-label="Repita a senha" required autocomplete="new-password">' : ''}
