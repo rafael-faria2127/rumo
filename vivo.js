@@ -44,7 +44,7 @@ function lerSidra(x, j) {
 function lerBcb(j) {
   const u = Array.isArray(j) && j[j.length - 1], v = u && Number(u.valor);
   if (!u || !Number.isFinite(v)) throw new Error('vazio');
-  return [{ local: 'Brasil', periodo: u.data, idade: '', v }];
+  return [{ local: 'Brasil', periodo: '', idade: '', v }];
 }
 async function baixarVivo(x) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 20000);
@@ -60,8 +60,11 @@ const FAIXAS = ['14 a 17 anos', '18 a 24 anos', '25 a 39 anos', '40 a 59 anos', 
 const fmtVivo = (f, v) => f === 'txt' ? String(v) : f === 'rs' ? v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : v.toLocaleString('pt-BR', { maximumFractionDigits: 4 }) + '%';
 
 /* ---------- guarda e tela ---------- */
+/* valores do Banco Central lidos em 30/12/2026, só para não ficar vazio se a primeira consulta falhar */
+const RESERVA = { selic: 13.75, cdi: 13.65, ipca: 4.82, poup: 0.6399, minimo: 1621, endiv: 50.14, compr: 28.92, inad: 6.26 };
 let vivo = { d: {} }, buscandoVivo = false, tentouVivo = 0, faixaSel = '';
 try { const s = JSON.parse(localStorage.getItem('rumo_vivo')); if (s && s.d) vivo = s; } catch (e) { }
+for (const [id, v] of Object.entries(RESERVA)) if (!vivo.d[id]) vivo.d[id] = { l: [{ local: 'Brasil', periodo: '', idade: '', v }], em: '2026-12-30' };
 /* uma vez por dia; o que falhar fica com o último valor e tenta de novo depois */
 async function atualizarVivo(manual) {
   if (buscandoVivo || !navigator.onLine) { if (manual) aviso(buscandoVivo ? 'Já estou atualizando.' : 'Sem internet agora.'); return; }
