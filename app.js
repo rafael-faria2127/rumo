@@ -38,7 +38,7 @@ async function entrarComSenha(pass) {
   const data = raw ? await abrirCofre(raw, k) : vazio();
   salt = s; key = k; db = data; secret = pass; locked = false; visto = Date.now();
   if (!raw) await gravar();
-  render(); window.onOpen();
+  render(); window.onOpen(); atualizarFipe(); setTimeout(atualizarFipe, 6000);
 }
 function trancar() { locked = true; db = key = null; secret = ''; aberta = null; if ($('#dlg').open) $('#dlg').close(); $('#dlg').innerHTML = ''; window.onLock(); render(); }
 let visto = Date.now();
@@ -141,7 +141,7 @@ function grafico(m) {
   let v = m.inicio || 0; const pts = [[m.criada, v], ...ls.map(l => [l.data, v = l.saldo ? l.v : v + l.v])].sort((a, b) => a[0].localeCompare(b[0]));
   const t0 = +dia(pts[0][0]), t1 = Math.max(+dia(m.prazo || hoje()), +dia(pts.at(-1)[0]), t0 + 864e5), max = Math.max(m.alvo, ...pts.map(p => p[1])) || 1;
   const x = s => 8 + (dia(s) - t0) / (t1 - t0) * 304, y = n => 130 - Math.max(0, n) / max * 110;
-  return `<section class="card"><h2>Evolução</h2><svg class="chart" viewBox="0 0 320 150" role="img" aria-label="De ${esc(valorTxt(m, pts[0][1]))} a ${esc(valorTxt(m, atual(m)))}; alvo ${esc(valorTxt(m, m.alvo))}">
+  return `<section class="card"><h2>Evolução${m.bens?.length ? ' do dinheiro' : ''}</h2><svg class="chart" viewBox="0 0 320 150" role="img" aria-label="De ${esc(valorTxt(m, pts[0][1]))} a ${esc(valorTxt(m, atual(m)))}; alvo ${esc(valorTxt(m, m.alvo))}">
   <line x1="8" y1="${y(m.alvo)}" x2="312" y2="${y(m.alvo)}" stroke="var(--line)"/><text x="8" y="${y(m.alvo) - 5}">alvo ${esc(valorTxt(m, m.alvo))}</text>
   ${m.prazo ? `<line x1="${x(m.criada)}" y1="${y(m.inicio || 0)}" x2="${x(m.prazo)}" y2="${y(m.alvo)}" stroke="var(--mute)" stroke-dasharray="5 5"/>` : ''}
   <polyline points="${pts.map(p => x(p[0]) + ',' + y(p[1])).join(' ')}" stroke="var(--pri)"/>${pts.map(p => `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="3" stroke="var(--pri)"/>`).join('')}
@@ -154,6 +154,7 @@ function detalhe(m) {
   return `<header><button class="icon" data-a="voltar" aria-label="Voltar">${ic('volta')}</button><h1>${esc(m.titulo)}</h1></header><div class="grid">
   <section class="card hero">${anel(p, 'Progresso')}<div><div class="big">${resumo(m)}</div><span class="tag">${esc(m.area)}</span>${m.prazo ? `<div class="small">Prazo: ${dataBR(m.prazo)}</div>` : ''}${r ? `<div class="small ${SIT[r.situacao][0]}">${SIT[r.situacao][1]}</div>` : ''}${r && r.porMes ? `<div class="small">${m.tipo === 'dinheiro' ? 'Guardar' : 'Fazer'} ${valorTxt(m, Math.ceil(r.porMes * 100) / 100)} por mês</div>` : ''}</div></section>
   ${medida ? `<section class="card"><h2>Registros</h2>${!m.feita ? `<button class="pri" data-a="lancar" data-id="${m.id}">${ic('mais')}Registrar</button>` : ''}${((ls, linha) => ls.slice(0, 5).map(linha).join('') + (ls.length > 5 ? `<details><summary>Ver todos (${ls.length})</summary>${ls.slice(5).map(linha).join('')}</details>` : ''))(lancs(m).reverse(), l => `<div class="row"><span>${l.saldo ? 'Valor atual: ' : l.v >= 0 ? '+ ' : ''}${valorTxt(m, l.v)}<br><small class="mute">${dataBR(l.data)}${l.nota ? ' · ' + esc(l.nota) : ''}</small></span><button class="icon" data-a="delLanc" data-id="${m.id}" data-p="${l.id}" aria-label="Apagar registro">${ic('x')}</button></div>`)}</section>${grafico(m)}` : ''}
+  ${m.tipo === 'dinheiro' && (m.bens?.length || /patrim/.test(norm(m.titulo))) ? caixaBens(m) : ''}
   ${m.tipo === 'habito' ? `<section class="card"><h2>Últimas 4 semanas</h2><div style="display:grid;grid-template-columns:repeat(7,1fr)">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(d => `<small class="mute" style="text-align:center">${d}</small>`).join('')}${ult.map(d => { const on = (m.dias || []).includes(d); return `<button class="check ${on ? 'on' : ''}" style="width:100%" data-a="habito" data-id="${m.id}" data-d="${d}" aria-pressed="${on}" aria-label="${dataBR(d)}" ${d > hoje() ? 'disabled style="opacity:.25"' : ''}>${ic(on ? 'ok' : 'nao')}</button>`; }).join('')}</div></section>` : ''}
   <section class="card"><h2>Etapas</h2>${(m.passos || []).map(s => `<div class="row ${s.ok ? 'done' : ''}"><button class="check ${s.ok ? 'on' : ''}" data-a="passo" data-id="${m.id}" data-p="${s.id}" aria-pressed="${!!s.ok}" aria-label="${esc(s.nome)}">${ic(s.ok ? 'ok' : 'nao')}</button><span class="t">${esc(s.nome)}</span><button class="icon" data-a="delPasso" data-id="${m.id}" data-p="${s.id}" aria-label="Apagar etapa">${ic('x')}</button></div>`).join('')}<form id="novoPasso" class="row"><input id="np" placeholder="Nova etapa" aria-label="Nova etapa" maxlength="200" required><button class="icon pri" aria-label="Adicionar etapa">${ic('mais')}</button></form></section>
   ${m.porque || m.obstaculo || m.plano ? `<section class="card"><h2>Meu plano</h2>${[['Por que', m.porque], ['O que pode atrapalhar', m.obstaculo], ['Se acontecer, eu vou', m.plano]].filter(x => x[1]).map(x => `<p><small class="mute">${x[0]}</small><br>${esc(x[1])}</p>`).join('')}</section>` : ''}
@@ -209,7 +210,7 @@ function guia() {
 const CORES = [['verde', 'Verde', '#0f6b35'], ['azul', 'Azul', '#2f46c8'], ['roxo', 'Roxo', '#5b2bb5'], ['laranja', 'Laranja', '#a84300'], ['grafite', 'Grafite', '#3a434f']];
 let convite = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; if (!locked && tela === 'ajustes') render(); });
-const AJUDA = [['Como começar', 'Toque em Nova meta. Escolha um modelo ou escreva o seu. Depois abra a meta e adicione etapas pequenas.'], ['Metas do ano', 'Em Acompanhamento, escolha "Só perguntar no fim do ano". A meta não cobra nada; em dezembro o app pergunta se deu certo.'], ['Os 4 tipos de meta', 'Dinheiro: valor e prazo. Número: quantidade, como livros ou horas. Etapas: uma lista para marcar. Hábito: quantas vezes por semana.'], ['Somar ou informar o valor atual', 'Em Registrar, "Somar" é um aporte novo. "Valor atual" substitui o total, bom para patrimônio e investimentos.'], ['Celular e PC', 'Entre com a mesma conta Google e a mesma senha nos dois. O app funciona sem internet e envia depois.'], ['Backup', 'Exporte de vez em quando. O arquivo exportado não é protegido por senha: guarde em lugar seguro.'], ['Instalar no celular', 'No Chrome, abra o menu e toque em "Instalar app" ou "Adicionar à tela inicial".'], ['Esqueci a senha', 'Não há como recuperar. Apague os dados do site no navegador e importe seu último backup.']];
+const AJUDA = [['Moto e carro', 'Abra a meta de patrimônio e toque em Adicionar veículo. O valor segue a Tabela FIPE e é conferido quando você abre o app com internet. Se ainda deve algo, informe para descontar.'], ['Como começar', 'Toque em Nova meta. Escolha um modelo ou escreva o seu. Depois abra a meta e adicione etapas pequenas.'], ['Metas do ano', 'Em Acompanhamento, escolha "Só perguntar no fim do ano". A meta não cobra nada; em dezembro o app pergunta se deu certo.'], ['Os 4 tipos de meta', 'Dinheiro: valor e prazo. Número: quantidade, como livros ou horas. Etapas: uma lista para marcar. Hábito: quantas vezes por semana.'], ['Somar ou informar o valor atual', 'Em Registrar, "Somar" é um aporte novo. "Valor atual" substitui o total, bom para patrimônio e investimentos.'], ['Celular e PC', 'Entre com a mesma conta Google e a mesma senha nos dois. O app funciona sem internet e envia depois.'], ['Backup', 'Exporte de vez em quando. O arquivo exportado não é protegido por senha: guarde em lugar seguro.'], ['Instalar no celular', 'No Chrome, abra o menu e toque em "Instalar app" ou "Adicionar à tela inicial".'], ['Esqueci a senha', 'Não há como recuperar. Apague os dados do site no navegador e importe seu último backup.']];
 function ajustes() {
   return cab('Ajustes') + `<div class="grid">${window.cloudBox ? window.cloudBox() : ''}
   <section class="card"><h2>Aparência</h2><div class="acts">${CORES.map(c => `<button data-a="cor" data-f="${c[0]}" aria-pressed="${(localStorage.getItem('rumo_cor') || 'verde') === c[0]}"><i style="width:16px;height:16px;border-radius:9px;background:${c[2]}"></i>${c[1]}</button>`).join('')}</div><div class="acts"><button data-a="perfil">Minha idade</button>${convite ? '<button class="pri" data-a="instalar">Instalar no aparelho</button>' : ''}</div></section>
@@ -228,6 +229,85 @@ function render() {
   if (f) f.onsubmit = e => { e.preventDefault(); const nome = $('#np').value.trim(); if (!nome) return; m.passos = [...(m.passos || []), { id: uid(), nome }]; toca(m); salvar('Etapa adicionada.'); };
 }
 const toca = o => o.t = Date.now();
+
+/* ---------- bens pela FIPE ---------- */
+const mesBR = s => esc(String(s || '').trim());
+function caixaBens(m) {
+  const linhas = (m.bens || []).map(b => {
+    const h = b.hist || [], ant = h.length > 1 ? h[h.length - 2].valor : null, dif = ant === null ? 0 : b.valor - ant;
+    return `<div class="row"><span>${esc(b.nome)}<br><small class="mute">${b.fipe ? 'FIPE de ' + mesBR(b.mes) : 'Valor informado'}${b.divida ? ' · devendo ' + rs(b.divida) : ''}${dif ? ` · ${dif > 0 ? 'subiu' : 'caiu'} ${rs(Math.abs(dif))}` : ''}</small></span><b>${rs(b.valor - (b.divida || 0))}</b><button class="icon" data-a="delBem" data-id="${m.id}" data-p="${b.id}" aria-label="Remover ${esc(b.nome)}">${ic('x')}</button></div>`;
+  }).join('');
+  return `<section class="card"><h2>Moto, carro e outros bens</h2>${linhas}${m.bens?.length ? `<p class="small mute">Dinheiro ${rs(dinheiro(m))} + bens ${rs(bensTotal(m))}. O valor FIPE é conferido ao abrir o app, com internet.</p>` : '<p class="mute">Some sua moto ou carro ao patrimônio. O valor segue a Tabela FIPE todo mês.</p>'}<div class="acts">${m.feita ? '' : `<button data-a="novoBem" data-id="${m.id}">${ic('mais')}Adicionar veículo</button>`}${m.bens?.some(b => b.fipe) ? `<button data-a="fipeAgora">Atualizar FIPE</button>` : ''}</div></section>`;
+}
+async function pegar(url) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+  try { const r = await fetch(url, { signal: c.signal, referrerPolicy: 'no-referrer' }); if (!r.ok) throw new Error(r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+let buscandoFipe = false;
+/* uma vez por dia; só grava quando o valor ou o mês mudam */
+async function atualizarFipe(manual) {
+  if (locked || buscandoFipe || !navigator.onLine) { if (manual) aviso('Sem internet agora.'); return; }
+  if (!manual && localStorage.getItem('rumo_fipe') === hoje()) return;
+  const lista = db.metas.flatMap(m => (m.bens || []).filter(b => b.fipe && fipeOk(b.fipe)).map(b => [m.id, b.id, b.fipe]));
+  if (!lista.length) return;
+  buscandoFipe = true; let mudou = 0, falhou = 0;
+  for (const [mid, bid, f] of lista) {
+    try {
+      const j = await pegar(fipeUrl(f)), valor = fipeValor(j.Valor), mes = String(j.MesReferencia || '').trim();
+      if (locked) break;
+      const m = db.metas.find(x => x.id === mid), b = m?.bens?.find(x => x.id === bid);
+      if (!b || !(valor > 0) || !mes || (b.valor === valor && b.mes === mes)) continue;
+      b.hist = [...(b.hist || []).filter(x => x.mes !== mes), { mes, valor }].slice(-36); b.valor = valor; b.mes = mes;
+      /* passo mínimo: uma edição feita em outro aparelho continua valendo mais */
+      m.t = (m.t || 0) + 1; mudou++;
+    } catch (e) { falhou++; }
+  }
+  buscandoFipe = false;
+  if (!falhou) localStorage.setItem('rumo_fipe', hoje());
+  if (mudou && !locked) await salvar('Valor FIPE atualizado.');
+  else if (manual) aviso(falhou ? 'A Tabela FIPE não respondeu. Tente mais tarde.' : 'Os valores já estão em dia.');
+}
+addEventListener('online', () => atualizarFipe());
+function novoBem(m) {
+  const sel = (rot, nome) => `<label>${rot}<select name="${nome}" disabled><option value="">Escolha</option></select></label>`;
+  janela('Adicionar veículo', `<label>Tipo<select name="tipo"><option value="motos">Moto</option><option value="carros">Carro</option></select></label>${sel('Marca', 'marca')}${sel('Modelo', 'modelo')}${sel('Ano do modelo', 'ano')}<p class="small mute" id="fipeMsg" role="status"></p>${campo('Apelido (opcional)', 'nome', '', 'maxlength="60"')}${campo('Quanto ainda devo nele (opcional)', 'divida', '', 'inputmode="decimal"')}<details><summary>Informar o valor na mão</summary>${campo('Valor (R$), se não usar a FIPE', 'manual', '', 'inputmode="decimal"')}</details>`, async v => {
+    const divida = v.divida ? lerNum(v.divida) : 0;
+    if (!(divida >= 0)) { aviso('Valor da dívida inválido.'); return false; }
+    const b = { id: uid(), nome: v.nome.trim(), divida, hist: [] };
+    const f = { tipo: v.tipo, marca: v.marca, modelo: v.modelo, ano: v.ano };
+    if (fipeOk(f)) {
+      try {
+        const j = await pegar(fipeUrl(f));
+        Object.assign(b, { fipe: f, valor: fipeValor(j.Valor), mes: String(j.MesReferencia).trim(), nome: b.nome || `${j.Marca} ${j.Modelo} ${j.AnoModelo}` });
+        b.hist = [{ mes: b.mes, valor: b.valor }];
+      } catch (e) { aviso('A Tabela FIPE não respondeu. Tente de novo.'); return false; }
+    } else b.valor = lerNum(v.manual || '');
+    if (!(b.valor > 0)) { aviso('Escolha o veículo até o ano, ou informe o valor.'); return false; }
+    b.nome = b.nome || (v.tipo === 'motos' ? 'Moto' : 'Carro');
+    if (locked) return;
+    m.bens = [...(m.bens || []), b]; toca(m); salvar('Veículo somado ao patrimônio.');
+  }, 'Adicionar');
+  const d = $('#dlg'), el = n => d.querySelector(`[name=${n}]`), msg = d.querySelector('#fipeMsg');
+  const ordem = ['marca', 'modelo', 'ano'];
+  let vez = 0;
+  async function carregar(n) {
+    const minha = ++vez;
+    ordem.slice(ordem.indexOf(n)).forEach(x => { el(x).innerHTML = '<option value="">Escolha</option>'; el(x).disabled = true; });
+    const base = `https://parallelum.com.br/fipe/api/v1/${el('tipo').value}/marcas`;
+    const url = n === 'marca' ? base : n === 'modelo' ? `${base}/${el('marca').value}/modelos` : `${base}/${el('marca').value}/modelos/${el('modelo').value}/anos`;
+    msg.textContent = 'Consultando a FIPE…';
+    try {
+      const r = await pegar(url); if (minha !== vez) return;
+      el(n).innerHTML += (r.modelos || r).filter(x => !String(x.codigo).startsWith('32000')).map(x => `<option value="${esc(x.codigo)}">${esc(x.nome)}</option>`).join('');
+      el(n).disabled = false; msg.textContent = '';
+    } catch (e) { if (minha === vez) msg.textContent = 'A FIPE não respondeu. Informe o valor na mão.'; }
+  }
+  el('tipo').onchange = () => carregar('marca');
+  el('marca').onchange = () => el('marca').value && carregar('modelo');
+  el('modelo').onchange = () => el('modelo').value && carregar('ano');
+  carregar('marca');
+}
 
 /* ---------- janelas ---------- */
 function janela(titulo, corpo, ok, botao = 'Salvar') {
@@ -275,7 +355,7 @@ function editar(m) {
 }
 
 function lancar(m) {
-  janela('Registrar', `<label>O que é<select name="modo"><option value="soma">Somar (use - para retirar)</option><option value="saldo">Valor atual (substitui o total)</option></select></label>${campo(m.tipo === 'dinheiro' ? 'Valor (R$)' : 'Quantidade', 'v', '', 'inputmode="text" required')}${campo('Data', 'data', hoje(), `type="date" required max="${hoje()}"`)}${campo('Anotação (opcional)', 'nota', '', 'maxlength="100"')}`, x => {
+  janela('Registrar', `<label>O que é<select name="modo"><option value="soma">Somar (use - para retirar)</option><option value="saldo">${m.bens?.length ? 'Total do dinheiro agora (sem contar os bens)' : 'Valor atual (substitui o total)'}</option></select></label>${campo(m.tipo === 'dinheiro' ? 'Valor (R$)' : 'Quantidade', 'v', '', 'inputmode="text" required')}${campo('Data', 'data', hoje(), `type="date" required max="${hoje()}"`)}${campo('Anotação (opcional)', 'nota', '', 'maxlength="100"')}`, x => {
     const v = lerNum(x.v); if (!Number.isFinite(v)) { aviso('Valor inválido.'); return false; }
     m.lancs = [...(m.lancs || []), { id: uid(), data: x.data, v, saldo: x.modo === 'saldo', nota: x.nota.trim() }];
     toca(m); salvar(atual(m) >= m.alvo ? 'Alvo alcançado! Marque como conquistada.' : 'Registrado.');
@@ -293,7 +373,7 @@ function importar() {
       const agora = Date.now();
       /* o que vem do arquivo volta a valer, mesmo que tenha sido apagado aqui */
       for (const k of ['metas', 'revisoes', 'rodas']) for (const x of d[k] || []) { x.t = x.t || agora; if (db.apagados[x.id]) x.t = agora; delete db.apagados[x.id]; }
-      if (d.perfil) d.perfil.t = agora; db = mesclar(db, d); tela = 'inicio'; aberta = null; salvar('Arquivo importado.');
+      if (d.perfil) d.perfil.t = agora; db = mesclar(db, d); tela = 'inicio'; aberta = null; salvar('Arquivo importado.').then(() => { localStorage.removeItem('rumo_fipe'); atualizarFipe(); });
     } catch (e) { aviso('Este arquivo não é um backup do Rumo.'); }
   };
   picking = Date.now(); i.click();
@@ -318,6 +398,9 @@ const A = {
   nova: () => editar({ tipo: 'dinheiro', area: 'Finanças' }),
   editar: (e, m) => editar(m),
   lancar: (e, m) => lancar(m),
+  novoBem: (e, m) => novoBem(m),
+  delBem: (e, m) => { if (!confirm('Remover este bem do patrimônio?')) return; m.bens = m.bens.filter(x => x.id !== e.p); toca(m); salvar('Bem removido.'); },
+  fipeAgora: () => atualizarFipe(true),
   passo: (e, m) => { const p = m.passos.find(x => x.id === e.p); p.ok = !p.ok; toca(m); salvar(p.ok ? 'Etapa concluída.' : ''); },
   delPasso: (e, m) => { if (!confirm('Apagar esta etapa?')) return; m.passos = m.passos.filter(x => x.id !== e.p); toca(m); salvar('Etapa apagada.'); },
   delLanc: (e, m) => { if (!confirm('Apagar este registro?')) return; m.lancs = m.lancs.filter(x => x.id !== e.p); toca(m); salvar('Registro apagado.'); },
@@ -342,7 +425,7 @@ function clique(e) {
   const t = e.target.closest('[data-a]'); if (!t) return;
   const fn = A[t.dataset.a]; if (!fn) return;
   const id = t.dataset.id;
-  if (!locked && id && ['abrir', 'editar', 'lancar', 'passo', 'delPasso', 'delLanc', 'habito', 'concluir', 'reabrir', 'apagar', 'ics', 'balanco'].includes(t.dataset.a) && !db.metas.some(m => m.id === id)) return;
+  if (!locked && id && ['abrir', 'editar', 'lancar', 'passo', 'delPasso', 'delLanc', 'novoBem', 'delBem', 'habito', 'concluir', 'reabrir', 'apagar', 'ics', 'balanco'].includes(t.dataset.a) && !db.metas.some(m => m.id === id)) return;
   fn(t.dataset, !locked && db.metas.find(m => m.id === id));
 }
 addEventListener('click', clique);

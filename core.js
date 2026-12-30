@@ -6,8 +6,11 @@ const hoje = (d = new Date()) => new Date(d - d.getTimezoneOffset() * 6e4).toISO
 const dia = s => new Date(s + 'T12:00:00');
 const vazio = () => ({ v: 1, perfil: null, metas: [], revisoes: [], rodas: [], apagados: {} });
 const lancs = m => [...(m.lancs || [])].sort((a, b) => a.data.localeCompare(b.data) || a.id.localeCompare(b.id));
+/* bens (moto, carro): valor FIPE menos o que ainda se deve */
+const bensTotal = m => Math.round((m.bens || []).reduce((s, b) => s + b.valor - (b.divida || 0), 0) * 100) / 100;
+const dinheiro = m => Math.round(lancs(m).reduce((s, l) => l.saldo ? l.v : s + l.v, m.inicio || 0) * 100) / 100;
 /* lançamento com saldo:true substitui o valor; sem isso, soma */
-const atual = m => Math.round(lancs(m).reduce((s, l) => l.saldo ? l.v : s + l.v, m.inicio || 0) * 100) / 100;
+const atual = m => Math.round((dinheiro(m) + bensTotal(m)) * 100) / 100;
 const semana = (s = hoje()) => { const d = dia(s); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return hoje(d); };
 const feitosNaSemana = (m, h = hoje()) => (m.dias || []).filter(d => semana(d) === semana(h)).length;
 function progresso(m, h = hoje()) {
@@ -42,12 +45,18 @@ function mesclar(a, b) {
   }
   return out;
 }
+/* só letras e números entram no endereço da consulta */
+const fipeOk = f => !!f && ['motos', 'carros'].includes(f.tipo) && [f.marca, f.modelo, f.ano].every(x => /^[\d-]{1,12}$/.test(x));
+const fipeUrl = f => `https://parallelum.com.br/fipe/api/v1/${f.tipo}/marcas/${f.marca}/modelos/${f.modelo}/anos/${f.ano}`;
+/* "R$ 14.782,00" -> 14782 */
+const fipeValor = s => Number(String(s).replace(/[^\d,]/g, '').replace(',', '.'));
 /* confere um backup antes de aceitar */
 function valido(d) {
   const id = x => x && typeof x.id === 'string' && /^[\w-]{1,40}$/.test(x.id);
   const data = s => !s || /^\d{4}-\d\d-\d\d$/.test(s);
   return !!d && (!d.perfil || (Number.isFinite(d.perfil.idade) && Number.isFinite(d.perfil.ano))) && Array.isArray(d.metas) && d.metas.every(m => id(m) && typeof m.titulo === 'string' && TIPOS[m.tipo] && data(m.prazo) && data(m.criada) && data(m.feita) && AREAS.includes(m.area) && /^(\d{4})?$/.test(m.anual || '') && [m.alvo, m.inicio, m.vezes].every(v => v === undefined || Number.isFinite(v))
     && (m.lancs || []).every(l => id(l) && Number.isFinite(l.v) && data(l.data)) && (m.passos || []).every(p => id(p) && typeof p.nome === 'string') && (m.dias || []).every(x => x && data(x)))
+    && d.metas.every(m => !m.bens || (Array.isArray(m.bens) && m.bens.every(b => id(b) && typeof b.nome === 'string' && Number.isFinite(b.valor) && (b.divida === undefined || Number.isFinite(b.divida)) && (!b.fipe || fipeOk(b.fipe)))))
     && (d.revisoes || []).every(r => id(r) && data(r.data)) && (d.rodas || []).every(r => id(r) && data(r.data) && Array.isArray(r.notas) && r.notas.every(Number.isFinite));
 }
 /* metas do ano: o balanço só é perguntado a partir de dezembro */
@@ -62,4 +71,4 @@ function variacoes(m) {
   const p = [...fim], n = s => +s.slice(0, 4) * 12 + +s.slice(5);
   return p.slice(1).map((x, i) => Math.round((x[1] - p[i][1]) / (n(x[0]) - n(p[i][0])) * 100) / 100);
 }
-if (typeof module !== 'undefined') module.exports = { atual, progresso, ritmo, mesclar, valido, vazio, semana, pedeBalanco, mediana, moda, variacoes };
+if (typeof module !== 'undefined') module.exports = { atual, progresso, ritmo, mesclar, valido, vazio, semana, pedeBalanco, mediana, moda, variacoes, bensTotal, dinheiro, fipeOk, fipeUrl, fipeValor };
