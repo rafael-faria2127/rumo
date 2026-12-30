@@ -5,13 +5,13 @@ import io, json, re, sys, urllib.request, zipfile, datetime, os
 
 BASE = 'https://ftp.ibge.gov.br/Trabalho_e_Rendimento/Pesquisa_Nacional_por_Amostra_de_Domicilios_continua/Trimestral/Microdados/'
 SAIDA = os.environ.get('SAIDA', 'dados-idade.json')
-VERSAO = 1
+VERSAO = 2
 CAMPOS = ['UF', 'V1028', 'V2005', 'V2007', 'V2009', 'V3002', 'VD3004', 'VD4002', 'VD4009', 'VD4019', 'VD4031']
 GRUPOS = {str(i): (i, i) for i in range(16, 41)}
 GRUPOS.update({'18-24': (18, 24), '25-29': (25, 29), '30-39': (30, 39), '40-59': (40, 59)})
 ESCOLA = {1: 'Sem instrução', 2: 'Fundamental incompleto', 3: 'Fundamental completo', 4: 'Médio incompleto', 5: 'Médio completo', 6: 'Superior incompleto', 7: 'Superior completo'}
 CASA = {1: 'É responsável pela casa', 2: 'Mora com marido, esposa ou companheiro(a)', 3: 'Mora com marido, esposa ou companheiro(a)', 4: 'Filho(a) ou enteado(a) na casa', 5: 'Filho(a) ou enteado(a) na casa', 6: 'Filho(a) ou enteado(a) na casa'}
-VINCULO = {1: 'Empresa privada com carteira', 2: 'Empresa privada sem carteira', 3: 'Doméstico com carteira', 4: 'Doméstico sem carteira', 5: 'Setor público com carteira', 6: 'Setor público sem carteira', 7: 'Servidor estatutário ou militar', 8: 'Empregador', 9: 'Empregador', 10: 'Conta própria', 11: 'Conta própria', 12: 'Ajuda na família sem salário'}
+VINCULO = {1: 'Empresa privada com carteira', 2: 'Empresa privada sem carteira', 3: 'Doméstico com carteira', 4: 'Doméstico sem carteira', 5: 'Setor público com carteira', 6: 'Setor público sem carteira', 7: 'Servidor estatutário ou militar', 8: 'Empregador', 9: 'Conta própria', 10: 'Ajuda na família sem salário'}
 
 def baixar(url):
     with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'rumo-pnad'}), timeout=600) as r:
