@@ -10,7 +10,7 @@ const lerNum = s => { s = String(s).replace(/[R$\s]/g, ''); if (s.includes(','))
 let db = null, key = null, salt = null, secret = '', locked = true, tela = 'inicio', aberta = null, filtro = 'Ativas', picking = 0;
 window.onSaved = window.onOpen = window.onLock = () => { };
 
-const P = { casa: 'M3 11l9-8 9 8M5 10v10h14V10', alvo: 'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l9-9M17 3h4v4', ciclo: 'M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4M9 12l2 2 4-4', ajustes: 'M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4M16 4v4M8 10v4M14 16v4', mais: 'M12 5v14M5 12h14', ideia: 'M9 18h6M10 21h4M12 3a6 6 0 0 1 3.5 11c-.6.5-.8 1-.9 2H9.4c-.1-1-.3-1.5-.9-2A6 6 0 0 1 12 3z', guia: 'M4 20V10M10 20V4M16 20v-7M22 20H2', volta: 'M15 5l-7 7 7 7', cadeado: 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3', lua: 'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z', ok: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', nao: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', x: 'M6 6l12 12M18 6L6 18', digital: 'M6 19c1-2 1-4 1-7a5 5 0 0 1 10 0c0 3 0 6-1 9M10 21c1-3 1-6 1-9a1 1 0 0 1 2 0c0 3 0 5-.5 7M4 15V12a8 8 0 0 1 13-6M20 10c.3 3 0 6-.5 8' };
+const P = { casa: 'M3 11l9-8 9 8M5 10v10h14V10', alvo: 'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l9-9M17 3h4v4', ciclo: 'M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4M9 12l2 2 4-4', ajustes: 'M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4M16 4v4M8 10v4M14 16v4', mais: 'M12 5v14M5 12h14', ideia: 'M9 18h6M10 21h4M12 3a6 6 0 0 1 3.5 11c-.6.5-.8 1-.9 2H9.4c-.1-1-.3-1.5-.9-2A6 6 0 0 1 12 3z', guia: 'M4 20V10M10 20V4M16 20v-7M22 20H2', volta: 'M15 5l-7 7 7 7', cadeado: 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3', olho: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', lua: 'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z', ok: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', nao: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', x: 'M6 6l12 12M18 6L6 18', digital: 'M6 19c1-2 1-4 1-7a5 5 0 0 1 10 0c0 3 0 6-1 9M10 21c1-3 1-6 1-9a1 1 0 0 1 2 0c0 3 0 5-.5 7M4 15V12a8 8 0 0 1 13-6M20 10c.3 3 0 6-.5 8' };
 const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const anel = (p, rot) => `<svg class="ring" viewBox="0 0 100 100" role="img" aria-label="${rot}: ${Math.floor(p * 100)}%"><circle cx="50" cy="50" r="42" stroke="var(--line)"/><circle cx="50" cy="50" r="42" stroke="var(--pri)" stroke-dasharray="${p * 263.9} 263.9" transform="rotate(-90 50 50)" ${p ? '' : 'opacity="0"'}/><text x="50" y="57" text-anchor="middle">${Math.floor(p * 100)}%</text></svg>`;
 const barra = p => `<div class="bar" role="progressbar" aria-valuenow="${Math.floor(p * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p * 100}%"></i></div>`;
@@ -50,7 +50,7 @@ async function oferecerDigital() {
   d.querySelector('#nao').onclick = () => { localStorage.setItem(BIO + '_nao', '1'); d.close(); };
   d.showModal();
 }
-function trancar() { locked = true; db = key = null; secret = ''; aberta = null; if ($('#dlg').open) $('#dlg').close(); $('#dlg').innerHTML = ''; window.onLock(); render(); }
+function trancar() { aberto = false; locked = true; db = key = null; secret = ''; aberta = null; if ($('#dlg').open) $('#dlg').close(); $('#dlg').innerHTML = ''; window.onLock(); render(); }
 let visto = Date.now();
 const minutos = () => localStorage.getItem('rumo_min') === '5' ? 5 : 10, espera = () => minutos() * 6e4;
 ['pointerdown', 'keydown', 'scroll'].forEach(e => addEventListener(e, () => { if (!locked && Date.now() - visto > espera()) return trancar(); visto = Date.now(); }, { passive: true, capture: true }));
@@ -93,6 +93,37 @@ function esqueci() {
   [KEY, BIO, BIO + '_nao', 'rumo_saldo', 'rumo_dono', 'rumo_fipe'].forEach(k => localStorage.removeItem(k)); render();
 }
 
+/* ---------- saldo do app financeiro: sempre fechado; abre só com a digital (ou a senha, onde não há digital) ---------- */
+let aberto = false;
+const secreta = m => !!m && (m.lancs || []).some(l => l.id.startsWith('saldo-'));
+const oculta = m => !aberto && secreta(m);
+const FECHADO = 'R$ ••••';
+function fecharSaldo() {
+  aberto = false; if (locked) return;
+  const texto = $('#np')?.value;
+  render();
+  if (texto && $('#np')) $('#np').value = texto;
+}
+async function confirmaDigital() {
+  picking = Date.now();
+  try {
+    const b = JSON.parse(localStorage.getItem(BIO));
+    const s = b.s ? unb64(b.s) : new TextEncoder().encode('rumo-digital-v1');
+    await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(b.iv) }, await prfKey(await prf(unb64(b.id), s)), unb64(b.data));
+    picking = 0; return !locked;
+  } catch (e) { picking = 0; aviso('Digital não confirmada.'); return false; }
+}
+async function abrirSaldo() {
+  if (aberto) return fecharSaldo();
+  if (temDigital()) { if (await confirmaDigital()) { aberto = true; render(); } return; }
+  janela('Ver o saldo', `<p class="small mute">A digital não está ativada neste aparelho. Confirme com a senha do Rumo.</p>${campo('Senha', 'p', '', 'type="password" required autocomplete="off"')}`, v => {
+    if (v.p !== secret) { alert('Senha incorreta.'); return false; }
+    aberto = true; render();
+  }, 'Ver saldo');
+}
+const botaoSaldo = () => `<button data-a="verSaldo">${ic('olho')}${aberto ? 'Fechar saldo' : temDigital() ? 'Ver saldo com a digital' : 'Ver saldo'}</button>`;
+addEventListener('visibilitychange', () => { if (document.hidden && aberto) fecharSaldo(); });
+
 /* ---------- telas ---------- */
 function telaTrava() {
   const novo = !localStorage.getItem(KEY);
@@ -113,6 +144,7 @@ const ativas = () => db.metas.filter(m => !m.feita);
 const cobradas = () => ativas().filter(m => !m.anual);
 const valorTxt = (m, v) => m.tipo === 'dinheiro' ? rs(v) : `${num(v)} ${esc(m.unidade || '')}`;
 function resumo(m) {
+  if (oculta(m)) return `${FECHADO} de ${valorTxt(m, m.alvo)}`;
   if (m.feita) return 'Conquistada em ' + (m.soAno ? m.feita.slice(0, 4) : dataBR(m.feita));
   if (m.anual && m.tipo === 'etapas' && !(m.passos || []).length) return 'Balanço no fim de ' + m.anual;
   if (m.tipo === 'habito') return `${feitosNaSemana(m)} de ${m.vezes} nesta semana`;
@@ -121,7 +153,7 @@ function resumo(m) {
 }
 const SIT = { ok: ['ok', 'No ritmo'], atras: ['warn', 'Abaixo do ritmo'], atrasada: ['bad', 'Prazo passou'] };
 function cartao(m) {
-  const r = ritmo(m), p = progresso(m);
+  const r = oculta(m) ? null : ritmo(m), p = oculta(m) ? 0 : progresso(m);
   return `<button class="item" data-a="abrir" data-id="${m.id}"><span class="tag">${esc(m.area)}</span> ${r ? `<span class="small ${SIT[r.situacao][0]}">${SIT[r.situacao][1]}</span>` : ''}<b>${esc(m.titulo)}</b>${m.feita ? '' : barra(p)}<span class="small mute">${resumo(m)}${m.prazo && !m.feita ? ' · até ' + dataBR(m.prazo) : ''}</span></button>`;
 }
 const cab = (t, extra = '') => `<header><h1>${t}</h1>${extra}<button class="icon" data-a="ir" data-f="ajustes" aria-label="Ajustes">${ic('ajustes')}</button><button class="icon" data-a="tema" aria-label="Modo claro ou escuro">${ic('lua')}</button><button class="icon" data-a="trancar" aria-label="Bloquear">${ic('cadeado')}</button></header>`;
@@ -130,24 +162,25 @@ const fab = `<button class="pri fab" data-a="nova">${ic('mais')}Nova meta</butto
 function inicio() {
   if (!db.metas.length) return cab('Rumo') + `<div class="card"><h2>Comece por aqui</h2><p>Crie sua primeira meta ou importe um arquivo que você já tem.</p><div class="acts"><button class="pri" data-a="nova">${ic('mais')}Criar meta</button><button data-a="importar">Importar arquivo</button></div></div>`;
   const at = ativas(), feitas = db.metas.filter(m => m.feita);
-  const comProg = at.filter(m => m.tipo !== 'habito');
+  const comProg = at.filter(m => m.tipo !== 'habito' && !oculta(m));
   const geral = comProg.length ? comProg.reduce((s, m) => s + progresso(m), 0) / comProg.length : 0;
   const din = at.filter(m => m.tipo === 'dinheiro');
-  const porMes = din.map(m => ritmo(m)).filter(Boolean).reduce((s, r) => Math.max(s, r.porMes), 0);
+  const porMes = din.filter(m => !oculta(m)).map(m => ritmo(m)).filter(Boolean).reduce((s, r) => Math.max(s, r.porMes), 0);
   const prox = cobradas().map(m => [m, (m.passos || []).find(p => !p.ok)]).filter(x => x[1]).slice(0, 5);
   const habitos = cobradas().filter(m => m.tipo === 'habito');
   const prazos = cobradas().filter(m => m.prazo).sort((a, b) => a.prazo.localeCompare(b.prazo)).slice(0, 4);
+  const soSaldo = !comProg.length && at.some(oculta);
   const porArea = AREAS.map(a => [a, comProg.filter(m => m.area === a)]).filter(x => x[1].length);
   const doAno = at.filter(m => m.anual).sort((a, b) => a.anual.localeCompare(b.anual));
   const balancos = doAno.filter(m => pedeBalanco(m));
   return cab('Início') + `<div class="grid">
   ${saldoInfo.estado === 'senha' && metaPatrimonio() ? '<section class="card"><h2>Ligar o saldo do app financeiro</h2><p class="small mute">A senha dele é diferente. Informe uma vez.</p><button class="pri" data-a="saldoSenha">Informar senha</button></section>' : ''}
   ${balancos.length ? `<section class="card hero" style="display:block"><h2>Fim de ano: deu certo?</h2>${balancos.map(m => `<div class="row"><span>${esc(m.titulo)}</span><button data-a="balanco" data-id="${m.id}">Responder</button></div>`).join('')}</section>` : ''}
-  <section class="card hero">${anel(geral, 'Progresso geral')}<div><div class="big">${at.length} ${at.length === 1 ? 'meta ativa' : 'metas ativas'}</div><div>${feitas.length} ${feitas.length === 1 ? 'conquista' : 'conquistas'}</div>${porMes ? `<div class="small mute">Maior meta em dinheiro pede ${rs(porMes)} por mês</div>` : ''}</div></section>
+  <section class="card hero">${soSaldo ? '' : anel(geral, 'Progresso geral')}<div><div class="big">${at.length} ${at.length === 1 ? 'meta ativa' : 'metas ativas'}</div><div>${feitas.length} ${feitas.length === 1 ? 'conquista' : 'conquistas'}</div>${porMes ? `<div class="small mute">Maior meta em dinheiro pede ${rs(porMes)} por mês</div>` : ''}</div></section>
   <section class="card"><h2>Próximos passos</h2>${prox.map(([m, p]) => `<div class="row"><button class="check" data-a="passo" data-id="${m.id}" data-p="${p.id}" aria-label="Concluir ${esc(p.nome)}">${ic('nao')}</button><span>${esc(p.nome)}<br><small class="mute">${esc(m.titulo)}</small></span></div>`).join('') || '<p class="mute">Abra uma meta e adicione etapas. A próxima de cada uma aparece aqui.</p>'}</section>
   ${habitos.length ? `<section class="card"><h2>Hábitos de hoje</h2>${habitos.map(m => { const on = (m.dias || []).includes(hoje()); return `<div class="row"><button class="check ${on ? 'on' : ''}" data-a="habito" data-id="${m.id}" aria-pressed="${on}" aria-label="Marcar ${esc(m.titulo)}">${ic(on ? 'ok' : 'nao')}</button><span>${esc(m.titulo)}<br><small class="mute">${resumo(m)}</small></span></div>`; }).join('')}</section>` : ''}
   ${doAno.length ? `<section class="card"><h2>Planos do ano</h2><p class="small mute">Sem cobrança. O app pergunta em dezembro se deu certo.</p>${doAno.map(m => `<div class="row" data-a="abrir" data-id="${m.id}" role="button" tabindex="0"><span>${esc(m.titulo)}</span><span class="tag">${m.anual}</span></div>`).join('')}<div class="acts"><button data-a="icsAno" data-f="${doAno[0].anual}">Lembrete no calendário</button></div></section>` : ''}
-  ${din.length ? `<section class="card"><h2>Dinheiro</h2>${din.map(m => `<div data-a="abrir" data-id="${m.id}" role="button" tabindex="0"><div class="row"><span>${esc(m.titulo)}</span><b>${Math.floor(progresso(m) * 100)}%</b></div>${barra(progresso(m))}<small class="mute">${resumo(m)}</small></div>`).join('')}</section>` : ''}
+  ${din.length ? `<section class="card"><h2>Dinheiro</h2>${din.some(secreta) ? `<div class="acts">${botaoSaldo()}</div>` : ''}${din.map(m => `<div data-a="abrir" data-id="${m.id}" role="button" tabindex="0"><div class="row"><span>${esc(m.titulo)}</span><b>${oculta(m) ? '••' : Math.floor(progresso(m) * 100) + '%'}</b></div>${oculta(m) ? '' : barra(progresso(m))}<small class="mute">${resumo(m)}</small></div>`).join('')}</section>` : ''}
   ${porArea.length ? `<section class="card"><h2>Progresso por área</h2>${porArea.map(([a, l]) => { const p = l.reduce((s, m) => s + progresso(m), 0) / l.length; return `<div class="row small"><span>${a}</span><b>${Math.floor(p * 100)}%</b></div>${barra(p)}`; }).join('')}</section>` : ''}
   ${prazos.length ? `<section class="card"><h2>Próximos prazos</h2>${prazos.map(m => { const d = Math.round((dia(m.prazo) - dia(hoje())) / 864e5); return `<div class="row" data-a="abrir" data-id="${m.id}" role="button" tabindex="0"><span>${esc(m.titulo)}</span><small class="${d < 0 ? 'bad' : 'mute'}">${d < 0 ? 'venceu' : d === 0 ? 'hoje' : d + ' dias'}</small></div>`; }).join('')}</section>` : ''}
   </div>${fab}`;
@@ -173,13 +206,14 @@ function grafico(m) {
 }
 const BAL = { sim: 'Deu certo', parte: 'Deu certo em parte', nao: 'Não aconteceu' };
 function detalhe(m) {
-  const r = ritmo(m), p = progresso(m), medida = m.tipo === 'dinheiro' || m.tipo === 'numero';
+  const fechada = oculta(m), r = fechada ? null : ritmo(m), p = fechada ? 0 : progresso(m), medida = m.tipo === 'dinheiro' || m.tipo === 'numero';
   const ult = Array.from({ length: 28 }, (_, i) => { const d = dia(semana()); d.setDate(d.getDate() - 21 + i); return hoje(d); });
   return `<header><button class="icon" data-a="voltar" aria-label="Voltar">${ic('volta')}</button><h1>${esc(m.titulo)}</h1></header><div class="grid">
-  <section class="card hero">${anel(p, 'Progresso')}<div><div class="big">${resumo(m)}</div><span class="tag">${esc(m.area)}</span>${m.prazo ? `<div class="small">Prazo: ${dataBR(m.prazo)}</div>` : ''}${r ? `<div class="small ${SIT[r.situacao][0]}">${SIT[r.situacao][1]}</div>` : ''}${r && r.porMes ? `<div class="small">${m.tipo === 'dinheiro' ? 'Guardar' : 'Fazer'} ${valorTxt(m, Math.ceil(r.porMes * 100) / 100)} por mês</div>` : ''}</div></section>
-  ${medida ? `<section class="card"><h2>Registros</h2>${!m.feita && !ligadaSaldo(m) ? `<button class="pri" data-a="lancar" data-id="${m.id}">${ic('mais')}Registrar</button>` : ''}${((ls, linha) => ls.slice(0, 5).map(linha).join('') + (ls.length > 5 ? `<details><summary>Ver todos (${ls.length})</summary>${ls.slice(5).map(linha).join('')}</details>` : ''))(lancs(m).reverse(), l => `<div class="row"><span>${l.saldo ? 'Valor atual: ' : l.v >= 0 ? '+ ' : ''}${valorTxt(m, l.v)}<br><small class="mute">${dataBR(l.data)}${l.nota ? ' · ' + esc(l.nota) : ''}</small></span><button class="icon" data-a="delLanc" data-id="${m.id}" data-p="${l.id}" aria-label="Apagar registro">${ic('x')}</button></div>`)}</section>${grafico(m)}` : ''}
-  ${m === metaPatrimonio() ? caixaSaldo(m) : ''}
-  ${m.tipo === 'dinheiro' && (m.bens?.length || /patrim/.test(norm(m.titulo))) ? caixaBens(m) : ''}
+  <section class="card hero">${fechada ? '' : anel(p, 'Progresso')}<div><div class="big">${resumo(m)}</div><span class="tag">${esc(m.area)}</span>${m.prazo ? `<div class="small">Prazo: ${dataBR(m.prazo)}</div>` : ''}${r ? `<div class="small ${SIT[r.situacao][0]}">${SIT[r.situacao][1]}</div>` : ''}${r && r.porMes ? `<div class="small">${m.tipo === 'dinheiro' ? 'Guardar' : 'Fazer'} ${valorTxt(m, Math.ceil(r.porMes * 100) / 100)} por mês</div>` : ''}</div></section>
+  ${aberto && secreta(m) ? `<div class="acts">${botaoSaldo()}</div>` : ''}${fechada ? `<section class="card"><h2>Saldo fechado</h2><p class="small mute">Os valores desta meta vêm do app financeiro.</p><div class="acts">${botaoSaldo()}</div></section>` : ''}
+  ${medida && !fechada ? `<section class="card"><h2>Registros</h2>${!m.feita && !ligadaSaldo(m) ? `<button class="pri" data-a="lancar" data-id="${m.id}">${ic('mais')}Registrar</button>` : ''}${((ls, linha) => ls.slice(0, 5).map(linha).join('') + (ls.length > 5 ? `<details><summary>Ver todos (${ls.length})</summary>${ls.slice(5).map(linha).join('')}</details>` : ''))(lancs(m).reverse(), l => `<div class="row"><span>${l.saldo ? 'Valor atual: ' : l.v >= 0 ? '+ ' : ''}${valorTxt(m, l.v)}<br><small class="mute">${dataBR(l.data)}${l.nota ? ' · ' + esc(l.nota) : ''}</small></span><button class="icon" data-a="delLanc" data-id="${m.id}" data-p="${l.id}" aria-label="Apagar registro">${ic('x')}</button></div>`)}</section>${grafico(m)}` : ''}
+  ${m === metaPatrimonio() && !fechada ? caixaSaldo(m) : ''}
+  ${!fechada && m.tipo === 'dinheiro' && (m.bens?.length || /patrim/.test(norm(m.titulo))) ? caixaBens(m) : ''}
   ${m.tipo === 'habito' ? `<section class="card"><h2>Últimas 4 semanas</h2><div style="display:grid;grid-template-columns:repeat(7,1fr)">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(d => `<small class="mute" style="text-align:center">${d}</small>`).join('')}${ult.map(d => { const on = (m.dias || []).includes(d); return `<button class="check ${on ? 'on' : ''}" style="width:100%" data-a="habito" data-id="${m.id}" data-d="${d}" aria-pressed="${on}" aria-label="${dataBR(d)}" ${d > hoje() ? 'disabled style="opacity:.25"' : ''}>${ic(on ? 'ok' : 'nao')}</button>`; }).join('')}</div></section>` : ''}
   <section class="card"><h2>Etapas</h2>${(m.passos || []).map(s => `<div class="row ${s.ok ? 'done' : ''}"><button class="check ${s.ok ? 'on' : ''}" data-a="passo" data-id="${m.id}" data-p="${s.id}" aria-pressed="${!!s.ok}" aria-label="${esc(s.nome)}">${ic(s.ok ? 'ok' : 'nao')}</button><span class="t">${esc(s.nome)}</span><button class="icon" data-a="delPasso" data-id="${m.id}" data-p="${s.id}" aria-label="Apagar etapa">${ic('x')}</button></div>`).join('')}<form id="novoPasso" class="row"><input id="np" placeholder="Nova etapa" aria-label="Nova etapa" maxlength="200" required><button class="icon pri" aria-label="Adicionar etapa">${ic('mais')}</button></form></section>
   ${m.porque || m.obstaculo || m.plano ? `<section class="card"><h2>Meu plano</h2>${[['Por que', m.porque], ['O que pode atrapalhar', m.obstaculo], ['Se acontecer, eu vou', m.plano]].filter(x => x[1]).map(x => `<p><small class="mute">${x[0]}</small><br>${esc(x[1])}</p>`).join('')}</section>` : ''}
@@ -215,11 +249,13 @@ function meus() {
   const linhas = [];
   for (const [rot, re] of [['Patrimônio', /patrimonio liquido/], ['Investido', /renda variavel|investid/], ['Renda mensal', /renda mensal/]]) {
     const m = achar(re); if (!m || !atual(m)) continue;
+    if (oculta(m)) { linhas.push(`<div class="num"><small class="mute">${rot}</small><div class="big">${FECHADO}</div></div><div class="acts">${botaoSaldo()}</div>`); continue; }
     const v = variacoes(m).slice(-24), md = mediana(v), mo = moda(v);
     linhas.push(`<div class="num"><small class="mute">${rot}</small><div class="big">${rs(atual(m))}</div>${v.length ? `<small>Mudança por mês (${v.length} meses): mediana <b>${rs(md)}</b>, média <b>${rs(v.reduce((s, x) => s + x, 0) / v.length)}</b>, moda ${mo.length ? '<b>' + mo.map(rs).join(', ') + '</b>' : 'não há (nenhum valor repete)'}</small>` : ''}</div>`);
   }
   const alvos = db.metas.filter(m => m.tipo === 'dinheiro' && m.alvo && !m.feita).map(m => m.alvo);
   if (alvos.length) linhas.push(`<div class="num"><small class="mute">Alvos das suas ${alvos.length} metas em dinheiro</small><div>Mediana <b>${rs(mediana(alvos))}</b> · moda ${moda(alvos).length ? '<b>' + moda(alvos).map(rs).join(', ') + '</b>' : 'não há'}</div></div>`);
+  if (aberto && db.metas.some(secreta)) linhas.push(`<div class="acts">${botaoSaldo()}</div>`);
   return linhas.join('');
 }
 let tema = 0;
@@ -239,7 +275,7 @@ function guia() {
 const CORES = [['verde', 'Verde', '#0f6b35'], ['azul', 'Azul', '#2f46c8'], ['roxo', 'Roxo', '#5b2bb5'], ['laranja', 'Laranja', '#a84300'], ['grafite', 'Grafite', '#3a434f']];
 let convite = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; if (!locked && tela === 'ajustes') render(); });
-const AJUDA = [['Saldo do app financeiro', 'A meta de patrimônio usa o saldo de hoje do seu app Saldo. Os veículos entram só no patrimônio total; na própria meta você escolhe qual dos dois conta. É lido toda vez que você abre o Rumo. No mesmo navegador funciona direto; em outro aparelho, entre com a mesma conta Google.'], ['Moto e carro', 'Abra a meta de patrimônio e toque em Adicionar veículo. O valor segue a Tabela FIPE e é conferido quando você abre o app com internet. Se ainda deve algo, informe para descontar.'], ['Como começar', 'Toque em Nova meta. Escolha um modelo ou escreva o seu. Depois abra a meta e adicione etapas pequenas.'], ['Metas do ano', 'Em Acompanhamento, escolha "Só perguntar no fim do ano". A meta não cobra nada; em dezembro o app pergunta se deu certo.'], ['Os 4 tipos de meta', 'Dinheiro: valor e prazo. Número: quantidade, como livros ou horas. Etapas: uma lista para marcar. Hábito: quantas vezes por semana.'], ['Somar ou informar o valor atual', 'Em Registrar, "Somar" é um aporte novo. "Valor atual" substitui o total, bom para patrimônio e investimentos.'], ['Celular e PC', 'Entre com a mesma conta Google e a mesma senha nos dois. O app funciona sem internet e envia depois.'], ['Backup', 'Exporte de vez em quando. O arquivo exportado não é protegido por senha: guarde em lugar seguro.'], ['Instalar no celular', 'No Chrome, abra o menu e toque em "Instalar app" ou "Adicionar à tela inicial".'], ['Esqueci a senha', 'Não há como recuperar. Na tela de entrada, toque em "Esqueci a senha", crie outra e importe seu último backup.'], ['Digital', 'Em Ajustes, Segurança, toque em Ativar digital. Na tela de entrada aparece "Entrar com a digital".']];
+const AJUDA = [['Saldo sempre fechado', 'O patrimônio que vem do app Saldo aparece como R$ ••••. Toque em Ver saldo com a digital. Ele fecha de novo quando você sai do app ou bloqueia. Sem digital neste aparelho, o app pede a senha do Rumo.'], ['Saldo do app financeiro', 'A meta de patrimônio usa o saldo de hoje do seu app Saldo. Os veículos entram só no patrimônio total; na própria meta você escolhe qual dos dois conta. O saldo é lido toda vez que você abre o Rumo. No mesmo navegador funciona direto; em outro aparelho, entre com a mesma conta Google.'], ['Moto e carro', 'Abra a meta de patrimônio e toque em Adicionar veículo. O valor segue a Tabela FIPE e é conferido quando você abre o app com internet. Se ainda deve algo, informe para descontar.'], ['Como começar', 'Toque em Nova meta. Escolha um modelo ou escreva o seu. Depois abra a meta e adicione etapas pequenas.'], ['Metas do ano', 'Em Acompanhamento, escolha "Só perguntar no fim do ano". A meta não cobra nada; em dezembro o app pergunta se deu certo.'], ['Os 4 tipos de meta', 'Dinheiro: valor e prazo. Número: quantidade, como livros ou horas. Etapas: uma lista para marcar. Hábito: quantas vezes por semana.'], ['Somar ou informar o valor atual', 'Em Registrar, "Somar" é um aporte novo. "Valor atual" substitui o total, bom para patrimônio e investimentos.'], ['Celular e PC', 'Entre com a mesma conta Google e a mesma senha nos dois. O app funciona sem internet e envia depois.'], ['Backup', 'Exporte de vez em quando. O arquivo exportado não é protegido por senha: guarde em lugar seguro.'], ['Instalar no celular', 'No Chrome, abra o menu e toque em "Instalar app" ou "Adicionar à tela inicial".'], ['Esqueci a senha', 'Não há como recuperar. Na tela de entrada, toque em "Esqueci a senha", crie outra e importe seu último backup.'], ['Digital', 'Em Ajustes, Segurança, toque em Ativar digital. Na tela de entrada aparece "Entrar com a digital".']];
 function ajustes() {
   return cab('Ajustes') + `<div class="grid">${window.cloudBox ? window.cloudBox() : ''}
   <section class="card"><h2>Aparência</h2><div class="acts">${CORES.map(c => `<button data-a="cor" data-f="${c[0]}" aria-pressed="${(localStorage.getItem('rumo_cor') || 'verde') === c[0]}"><i style="width:16px;height:16px;border-radius:9px;background:${c[2]}"></i>${c[1]}</button>`).join('')}</div><div class="acts"><button data-a="perfil">Minha idade</button>${convite ? '<button class="pri" data-a="instalar">Instalar no aparelho</button>' : ''}</div></section>
@@ -426,8 +462,10 @@ const A = {
   filtro: e => { filtro = e.f; render(); },
   tema: () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; localStorage.setItem('rumo_tema', t); },
   trancar, digital: () => entrarComDigital(), esqueci,
-  minutos: d => { localStorage.setItem('rumo_min', d.f); render(); }, ativarDigital, importar,
-  tirarDigital: () => { localStorage.removeItem(BIO); render(); aviso('Digital desativada.'); },
+  minutos: d => { localStorage.setItem('rumo_min', d.f); render(); }, importar,
+  ativarDigital: () => janela('Ativar digital', campo('Senha do Rumo', 'p', '', 'type="password" required autocomplete="off"'), v => { if (v.p !== secret) { alert('Senha incorreta.'); return false; } ativarDigital(); }, 'Ativar'),
+  tirarDigital: async () => { if (!await confirmaDigital()) return; localStorage.removeItem(BIO); aberto = false; render(); aviso('Digital desativada.'); },
+  verSaldo: () => abrirSaldo(),
   fechar: () => $('#dlg').close(),
   nova: () => editar({ tipo: 'dinheiro', area: 'Finanças' }),
   editar: (e, m) => editar(m),
@@ -451,7 +489,7 @@ const A = {
   delRev: e => { if (confirm('Apagar esta revisão?')) apagar('revisoes', e.id, 'Revisão apagada.'); },
   revisar: () => janela('Revisão da semana', area('O que avançou?', 'bem') + area('O que travou?', 'travou') + area('Qual a próxima ação?', 'prox'), v => { if (!(v.bem + v.travou + v.prox).trim()) { aviso('Escreva pelo menos um campo.'); return false; } db.revisoes.push({ id: uid(), data: hoje(), t: Date.now(), ...v }); salvar('Revisão salva.'); }),
   roda: () => { const ult = [...db.rodas].sort((a, b) => b.data.localeCompare(a.data) || b.t - a.t)[0]; janela('Roda da vida', AREAS.map((a, i) => { const v = ult?.notas[i] ?? 5; return `<label>${a}: <output>${v}</output><input type="range" name="n${i}" min="0" max="10" value="${v}" aria-label="${a}"></label>`; }).join(''), v => { db.rodas.push({ id: uid(), data: hoje(), t: Date.now(), notas: AREAS.map((_, i) => +v['n' + i]) }); salvar('Avaliação salva.'); }); $('#dlg').querySelectorAll('input[type=range]').forEach(r => r.oninput = () => r.parentElement.querySelector('output').textContent = r.value); },
-  exportar: () => { baixar(`rumo-backup-${hoje()}.json`, JSON.stringify(db), 'application/json'); aviso('Backup exportado.'); },
+  exportar: () => { if (db.metas.some(oculta)) { aviso('O backup leva o saldo. Confirme e toque em Exportar de novo.'); return abrirSaldo(); } baixar(`rumo-backup-${hoje()}.json`, JSON.stringify(db), 'application/json'); aviso('Backup exportado.'); },
   balanco: (e, m) => janela('Balanço: ' + esc(m.titulo), `<label>Aconteceu o que você planejou?<select name="r">${Object.entries(BAL).map(([k, v]) => `<option value="${k}" ${m.balanco?.r === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>${area('Como foi?', 'nota', m.balanco?.nota)}`, v => { m.balanco = { r: v.r, nota: v.nota.trim(), data: hoje() }; m.feita = v.r === 'sim' ? hoje() : ''; toca(m); salvar('Resposta salva.'); }),
   icsAno: e => { baixar('balanco-' + e.f + '.ics', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rumo//PT', 'BEGIN:VEVENT', 'UID:balanco-' + e.f + '@rumo', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART;VALUE=DATE:' + e.f + '1220', 'DTEND;VALUE=DATE:' + e.f + '1221', 'SUMMARY:Rumo: deu certo o que planejei para ' + e.f + '?', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Balanço do ano', 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'), 'text/calendar'); aviso('Abra o arquivo para salvar no Calendário.'); },
   ics: (e, m) => { const d = m.prazo.replace(/-/g, ''), f = dia(m.prazo); f.setDate(f.getDate() + 1); const t = m.titulo.replace(/([\\;,])/g, '\\$1').replace(/\r?\n/g, ' ');
@@ -459,6 +497,7 @@ const A = {
   senha: () => janela('Trocar senha', campo('Senha atual', 'a', '', 'type="password" required') + campo('Nova senha (6 ou mais)', 'n', '', 'type="password" required minlength="6"') + campo('Repita a nova', 'r', '', 'type="password" required') + '<p class="small mute">No outro aparelho, o app vai pedir a nova senha.</p>', async v => {
     if (v.a !== secret) { alert('Senha atual incorreta.'); return false; }
     if (v.n !== v.r) { alert('As senhas novas estão diferentes.'); return false; }
+    if (temDigital() && !await confirmaDigital()) return false;
     salt = crypto.getRandomValues(new Uint8Array(16)); key = await makeKey(v.n, salt); secret = v.n; localStorage.removeItem(BIO); window.onSenha?.(); await salvar('Senha trocada.');
   })
 };

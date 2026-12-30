@@ -17,14 +17,20 @@ A.google = () => {
 A.sincronizar = () => { agenda(0); aviso('Sincronizando…'); };
 A.sair = () => { if (confirm('Sair? Os dados continuam neste aparelho.')) fb.auth().signOut(); };
 
+/* trocar a senha deste aparelho por outra (a da conta) abriria o saldo: só com o dono confirmando */
+async function donoConfirma() {
+  if (!db.metas.some(secreta)) return true;
+  if (temDigital()) return confirmaDigital();
+  return prompt('Para proteger o saldo, digite a senha atual do Rumo neste aparelho:') === secret;
+}
 /* dados da nuvem cifrados com outra senha ou outro "tempero": tenta a senha atual, senão pergunta */
 async function abreRemoto(r) {
   if (r.salt === b64(salt)) { try { return await abrirCofre(r, key); } catch (e) { } }
-  const tenta = async pass => { const s = unb64(r.salt), k = await makeKey(pass, s), d = await abrirCofre(r, k); salt = s; key = k; if (pass !== secret) { secret = pass; localStorage.removeItem(BIO); } await gravar(); return d; };
+  const tenta = async pass => { const s = unb64(r.salt), k = await makeKey(pass, s), d = await abrirCofre(r, k); if (pass !== secret && !await donoConfirma()) throw new Error('nao-confirmado'); salt = s; key = k; if (pass !== secret) { secret = pass; localStorage.removeItem(BIO); } await gravar(); return d; };
   if (!trocou) { try { return await tenta(secret); } catch (e) { } }
   if (trocou) { const d = await abrirCofre(r, trocou.key).catch(() => null); if (d) return d; }
   const p = prompt('Os dados na sua conta usam outra senha. Digite a senha do outro aparelho:');
-  if (p) { try { return await tenta(p); } catch (e) { aviso('Senha incorreta.'); } }
+  if (p) { try { return await tenta(p); } catch (e) { aviso(e.message === 'nao-confirmado' ? 'Não confirmado. Os dados deste aparelho não mudaram.' : 'Senha incorreta.'); } }
   msg = 'Falta a senha do outro aparelho. Toque em Sincronizar agora.';
   return null;
 }
