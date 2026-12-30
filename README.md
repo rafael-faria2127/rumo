@@ -8,7 +8,7 @@ O GitHub Actions (`.github/workflows/idade.yml`) confere todo dia se o IBGE publ
 
 ## Saldo do app financeiro
 
-A meta de patrimônio usa o saldo do dia do app Saldo, lido sempre que o Rumo é aberto (somado aos veículos). Os dados são lidos cifrados, só no aparelho, e nada é alterado no Saldo.
+A meta de patrimônio usa o saldo do dia do app Saldo, lido sempre que o Rumo é aberto (o patrimônio líquido; veículos entram só no patrimônio total). Os dados são lidos cifrados, só no aparelho, e nada é alterado no Saldo.
 
 ## Dados que se atualizam sozinhos
 

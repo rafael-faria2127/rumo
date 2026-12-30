@@ -10,7 +10,9 @@ const lancs = m => [...(m.lancs || [])].sort((a, b) => a.data.localeCompare(b.da
 const bensTotal = m => Math.round((m.bens || []).reduce((s, b) => s + b.valor - (b.divida || 0), 0) * 100) / 100;
 const dinheiro = m => Math.round(lancs(m).reduce((s, l) => l.saldo ? l.v : s + l.v, m.inicio || 0) * 100) / 100;
 /* lançamento com saldo:true substitui o valor; sem isso, soma */
-const atual = m => Math.round((dinheiro(m) + bensTotal(m)) * 100) / 100;
+/* veículos só entram na meta se a pessoa escolher o patrimônio total; sem escolha, só quando o título diz "total" */
+const contaBens = m => m.comBens ?? /\btotal\b/i.test(m.titulo || '');
+const atual = m => Math.round((dinheiro(m) + (contaBens(m) ? bensTotal(m) : 0)) * 100) / 100;
 const semana = (s = hoje()) => { const d = dia(s); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return hoje(d); };
 const feitosNaSemana = (m, h = hoje()) => (m.dias || []).filter(d => semana(d) === semana(h)).length;
 function progresso(m, h = hoje()) {
@@ -71,4 +73,4 @@ function variacoes(m) {
   const p = [...fim], n = s => +s.slice(0, 4) * 12 + +s.slice(5);
   return p.slice(1).map((x, i) => Math.round((x[1] - p[i][1]) / (n(x[0]) - n(p[i][0])) * 100) / 100);
 }
-if (typeof module !== 'undefined') module.exports = { atual, progresso, ritmo, mesclar, valido, vazio, semana, pedeBalanco, mediana, moda, variacoes, bensTotal, dinheiro, fipeOk, fipeUrl, fipeValor };
+if (typeof module !== 'undefined') module.exports = { atual, progresso, ritmo, mesclar, valido, vazio, semana, pedeBalanco, mediana, moda, variacoes, bensTotal, contaBens, dinheiro, fipeOk, fipeUrl, fipeValor };
