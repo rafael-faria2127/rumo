@@ -10,7 +10,7 @@ const lerNum = s => { s = String(s).replace(/[R$\s]/g, ''); if (s.includes(','))
 let db = null, key = null, salt = null, secret = '', locked = true, tela = 'inicio', aberta = null, filtro = 'Ativas', picking = 0;
 window.onSaved = window.onOpen = window.onLock = () => { };
 
-const P = { casa: 'M3 11l9-8 9 8M5 10v10h14V10', alvo: 'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l9-9M17 3h4v4', ciclo: 'M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4M9 12l2 2 4-4', ajustes: 'M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4M16 4v4M8 10v4M14 16v4', mais: 'M12 5v14M5 12h14', volta: 'M15 5l-7 7 7 7', cadeado: 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3', lua: 'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z', ok: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', nao: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', x: 'M6 6l12 12M18 6L6 18', digital: 'M6 19c1-2 1-4 1-7a5 5 0 0 1 10 0c0 3 0 6-1 9M10 21c1-3 1-6 1-9a1 1 0 0 1 2 0c0 3 0 5-.5 7M4 15V12a8 8 0 0 1 13-6M20 10c.3 3 0 6-.5 8' };
+const P = { casa: 'M3 11l9-8 9 8M5 10v10h14V10', alvo: 'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l9-9M17 3h4v4', ciclo: 'M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4M9 12l2 2 4-4', ajustes: 'M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4M16 4v4M8 10v4M14 16v4', mais: 'M12 5v14M5 12h14', ideia: 'M9 18h6M10 21h4M12 3a6 6 0 0 1 3.5 11c-.6.5-.8 1-.9 2H9.4c-.1-1-.3-1.5-.9-2A6 6 0 0 1 12 3z', guia: 'M4 20V10M10 20V4M16 20v-7M22 20H2', volta: 'M15 5l-7 7 7 7', cadeado: 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3', lua: 'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z', ok: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', nao: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', x: 'M6 6l12 12M18 6L6 18', digital: 'M6 19c1-2 1-4 1-7a5 5 0 0 1 10 0c0 3 0 6-1 9M10 21c1-3 1-6 1-9a1 1 0 0 1 2 0c0 3 0 5-.5 7M4 15V12a8 8 0 0 1 13-6M20 10c.3 3 0 6-.5 8' };
 const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const anel = (p, rot) => `<svg class="ring" viewBox="0 0 100 100" role="img" aria-label="${rot}: ${Math.floor(p * 100)}%"><circle cx="50" cy="50" r="42" stroke="var(--line)"/><circle cx="50" cy="50" r="42" stroke="var(--pri)" stroke-dasharray="${p * 263.9} 263.9" transform="rotate(-90 50 50)" ${p ? '' : 'opacity="0"'}/><text x="50" y="57" text-anchor="middle">${Math.floor(p * 100)}%</text></svg>`;
 const barra = p => `<div class="bar" role="progressbar" aria-valuenow="${Math.floor(p * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p * 100}%"></i></div>`;
@@ -101,7 +101,7 @@ function cartao(m) {
   const r = ritmo(m), p = progresso(m);
   return `<button class="item" data-a="abrir" data-id="${m.id}"><span class="tag">${esc(m.area)}</span> ${r ? `<span class="small ${SIT[r.situacao][0]}">${SIT[r.situacao][1]}</span>` : ''}<b>${esc(m.titulo)}</b>${m.feita ? '' : barra(p)}<span class="small mute">${resumo(m)}${m.prazo && !m.feita ? ' · até ' + dataBR(m.prazo) : ''}</span></button>`;
 }
-const cab = (t, extra = '') => `<header><h1>${t}</h1>${extra}<button class="icon" data-a="tema" aria-label="Modo claro ou escuro">${ic('lua')}</button><button class="icon" data-a="trancar" aria-label="Bloquear">${ic('cadeado')}</button></header>`;
+const cab = (t, extra = '') => `<header><h1>${t}</h1>${extra}<button class="icon" data-a="ir" data-f="ajustes" aria-label="Ajustes">${ic('ajustes')}</button><button class="icon" data-a="tema" aria-label="Modo claro ou escuro">${ic('lua')}</button><button class="icon" data-a="trancar" aria-label="Bloquear">${ic('cadeado')}</button></header>`;
 const fab = `<button class="pri fab" data-a="nova">${ic('mais')}Nova meta</button>`;
 
 function inicio() {
@@ -174,19 +174,55 @@ function revisao() {
   <section class="card"><h2>Roda da vida</h2>${rod[0] ? radar(rod[0].notas, rod[1]?.notas) + `<small class="mute">Avaliada em ${dataBR(rod[0].data)}${rod[1] ? '. Tracejado: avaliação anterior' : ''}.</small>` : '<p class="mute">Dê uma nota de 0 a 10 para cada área e veja onde focar.</p>'}<div class="acts"><button data-a="roda">${rod[0] ? 'Avaliar de novo' : 'Avaliar'}</button></div></section>
   ${rev.slice(0, 12).map(r => `<section class="card"><div class="row"><b style="flex:1">${dataBR(r.data)}</b><button class="icon" data-a="delRev" data-id="${r.id}" aria-label="Apagar revisão">${ic('x')}</button></div>${[['Avancei', r.bem], ['Travou', r.travou], ['Próxima ação', r.prox]].filter(x => x[1]).map(x => `<p><small class="mute">${x[0]}</small><br>${esc(x[1])}</p>`).join('')}</section>`).join('')}</div>`;
 }
+const idade = () => db.perfil ? db.perfil.idade + new Date().getFullYear() - db.perfil.ano : null;
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+let filtroIdeia = 'Todas';
+function ideias() {
+  const tem = new Set(db.metas.map(m => norm(m.titulo)));
+  const l = IDEIAS.map((x, i) => [x, i]).filter(([x]) => filtroIdeia === 'Todas' || x.area === filtroIdeia);
+  return cab('Ideias') + `<p class="mute">${IDEIAS.length} sugestões para a vida. Toque em Adicionar e ajuste como quiser.</p><div class="chips">${['Todas', ...AREAS].map(f => `<button data-a="filtroIdeia" data-f="${f}" aria-pressed="${f === filtroIdeia}">${f}</button>`).join('')}</div>
+  <div class="grid">${l.map(([x, i]) => `<section class="card"><span class="tag">${x.area}</span> <small class="mute">${TIPOS[x.tipo]}${x.alvo ? ' · ' + (x.tipo === 'dinheiro' ? rs(x.alvo) : x.tipo === 'habito' ? x.alvo + 'x por semana' : num(x.alvo) + ' ' + esc(x.unidade)) : ''}</small><h2 style="margin:8px 0 4px">${esc(x.titulo)}</h2><p class="small mute">${esc(x.porque)}</p><details><summary>Passos</summary><ol class="small">${x.etapas.map(e => `<li>${esc(e)}</li>`).join('')}</ol></details>${tem.has(norm(x.titulo)) ? `<p class="ok small">${ic('ok')} Já está nas suas metas</p>` : `<button class="pri" data-a="usarIdeia" data-f="${i}">${ic('mais')}Adicionar</button>`}</section>`).join('')}</div>`;
+}
+/* os números do próprio app, para comparar */
+function meus() {
+  const achar = re => db.metas.find(m => m.tipo === 'dinheiro' && re.test(norm(m.titulo)));
+  const linhas = [];
+  for (const [rot, re] of [['Patrimônio', /patrimonio liquido/], ['Investido', /renda variavel|investid/], ['Renda mensal', /renda mensal/]]) {
+    const m = achar(re); if (!m || !atual(m)) continue;
+    const v = variacoes(m).slice(-24), md = mediana(v), mo = moda(v);
+    linhas.push(`<div class="num"><small class="mute">${rot}</small><div class="big">${rs(atual(m))}</div>${v.length ? `<small>Mudança por mês (${v.length} meses): mediana <b>${rs(md)}</b>, média <b>${rs(v.reduce((s, x) => s + x, 0) / v.length)}</b>, moda ${mo.length ? '<b>' + mo.map(rs).join(', ') + '</b>' : 'não há (nenhum valor repete)'}</small>` : ''}</div>`);
+  }
+  const alvos = db.metas.filter(m => m.tipo === 'dinheiro' && m.alvo && !m.feita).map(m => m.alvo);
+  if (alvos.length) linhas.push(`<div class="num"><small class="mute">Alvos das suas ${alvos.length} metas em dinheiro</small><div>Mediana <b>${rs(mediana(alvos))}</b> · moda ${moda(alvos).length ? '<b>' + moda(alvos).map(rs).join(', ') + '</b>' : 'não há'}</div></div>`);
+  return linhas.join('');
+}
+let tema = 0;
+function guia() {
+  const i = idade(), m = meus();
+  return cab('Guia') + `<p class="mute">Números para se situar. Não são regra nem meta obrigatória.</p><div class="grid">
+  <section class="card"><h2>Você</h2><p class="small">${i ? i + ' anos' : 'Informe sua idade para contextualizar os números.'}</p>${m || '<p class="small mute">Crie metas em dinheiro e registre valores para ver sua mediana aqui.</p>'}<div class="acts"><button data-a="perfil">${i ? 'Mudar idade' : 'Informar idade'}</button></div></section>
+  <section class="card"><h2>Como criar uma boa meta</h2>${DICAS.map(d => `<details><summary>${esc(d[0])}</summary><p class="small">${esc(d[1])}</p></details>`).join('')}</section></div>
+  <div class="chips" style="margin-top:16px">${NUMEROS.map((t, k) => `<button data-a="tema_guia" data-f="${k}" aria-pressed="${k === tema}">${esc(t.tema)}</button>`).join('')}</div>
+  <div class="grid">${NUMEROS[tema].itens.map(n => `<section class="card"><small class="tag">${esc(n.medida)}</small><div class="big" style="margin-top:8px">${esc(n.valor)}</div><p style="margin:4px 0">${esc(n.indicador)}</p><small class="mute">${esc(n.recorte)} · ${esc(n.ano)}<br><a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">${esc(n.fonte)}</a>${n.resumo ? ' · visto só no resumo da busca' : ''}</small></section>`).join('')}</div>
+  ${NUMEROS[tema].falta ? `<div class="card" style="margin-top:12px"><b>O que não achei</b><p class="small mute">${esc(NUMEROS[tema].falta)}</p></div>` : ''}`;
+}
+const CORES = [['verde', 'Verde', '#0f6b35'], ['azul', 'Azul', '#2f46c8'], ['roxo', 'Roxo', '#5b2bb5'], ['laranja', 'Laranja', '#a84300'], ['grafite', 'Grafite', '#3a434f']];
+let convite = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; if (!locked && tela === 'ajustes') render(); });
 const AJUDA = [['Como começar', 'Toque em Nova meta. Escolha um modelo ou escreva o seu. Depois abra a meta e adicione etapas pequenas.'], ['Metas do ano', 'Em Acompanhamento, escolha "Só perguntar no fim do ano". A meta não cobra nada; em dezembro o app pergunta se deu certo.'], ['Os 4 tipos de meta', 'Dinheiro: valor e prazo. Número: quantidade, como livros ou horas. Etapas: uma lista para marcar. Hábito: quantas vezes por semana.'], ['Somar ou informar o valor atual', 'Em Registrar, "Somar" é um aporte novo. "Valor atual" substitui o total, bom para patrimônio e investimentos.'], ['Celular e PC', 'Entre com a mesma conta Google e a mesma senha nos dois. O app funciona sem internet e envia depois.'], ['Backup', 'Exporte de vez em quando. O arquivo exportado não é protegido por senha: guarde em lugar seguro.'], ['Instalar no celular', 'No Chrome, abra o menu e toque em "Instalar app" ou "Adicionar à tela inicial".'], ['Esqueci a senha', 'Não há como recuperar. Apague os dados do site no navegador e importe seu último backup.']];
 function ajustes() {
   return cab('Ajustes') + `<div class="grid">${window.cloudBox ? window.cloudBox() : ''}
+  <section class="card"><h2>Aparência</h2><div class="acts">${CORES.map(c => `<button data-a="cor" data-f="${c[0]}" aria-pressed="${(localStorage.getItem('rumo_cor') || 'verde') === c[0]}"><i style="width:16px;height:16px;border-radius:9px;background:${c[2]}"></i>${c[1]}</button>`).join('')}</div><div class="acts"><button data-a="perfil">Minha idade</button>${convite ? '<button class="pri" data-a="instalar">Instalar no aparelho</button>' : ''}</div></section>
   <section class="card"><h2>Backup</h2><p class="small mute">Guarde uma cópia ou leve para outro aparelho.</p><div class="acts"><button data-a="exportar">Exportar arquivo</button><button data-a="importar">Importar arquivo</button></div></section>
   <section class="card"><h2>Segurança</h2><p class="small mute">Bloqueia ao fechar, ao atualizar e após 10 minutos sem uso.</p><div class="acts">${temDigital() ? '<button data-a="tirarDigital">Desativar digital</button>' : window.PublicKeyCredential ? `<button data-a="ativarDigital">${ic('digital')}Ativar digital</button>` : ''}<button data-a="senha">Trocar senha</button><button data-a="trancar">${ic('cadeado')}Bloquear agora</button></div></section>
   <section class="card"><h2>Ajuda</h2>${AJUDA.map(a => `<details><summary>${a[0]}</summary><p class="small">${a[1]}</p></details>`).join('')}</section></div>`;
 }
-const NAV = [['inicio', 'Início', 'casa'], ['metas', 'Metas', 'alvo'], ['revisao', 'Revisão', 'ciclo'], ['ajustes', 'Ajustes', 'ajustes']];
+const NAV = [['inicio', 'Início', 'casa'], ['metas', 'Metas', 'alvo'], ['ideias', 'Ideias', 'ideia'], ['guia', 'Guia', 'guia'], ['revisao', 'Revisão', 'ciclo']];
 function render() {
   if (locked) return telaTrava();
   const m = aberta && db.metas.find(x => x.id === aberta);
   const y = scrollY;
-  $('#app').innerHTML = `<nav aria-label="Principal"><span class="brand">Rumo</span>${NAV.map(n => `<button data-a="ir" data-f="${n[0]}" ${tela === n[0] ? 'aria-current="page"' : ''}><i>${ic(n[2])}</i>${n[1]}</button>`).join('')}</nav><main>${m ? detalhe(m) : { inicio, metas, revisao, ajustes }[tela]()}</main>`;
+  $('#app').innerHTML = `<nav aria-label="Principal"><span class="brand">Rumo</span>${NAV.map(n => `<button data-a="ir" data-f="${n[0]}" ${tela === n[0] ? 'aria-current="page"' : ''}><i>${ic(n[2])}</i>${n[1]}</button>`).join('')}</nav><main>${m ? detalhe(m) : { inicio, metas, ideias, guia, revisao, ajustes }[tela]()}</main>`;
   scrollTo(0, y);
   const f = $('#novoPasso');
   if (f) f.onsubmit = e => { e.preventDefault(); const nome = $('#np').value.trim(); if (!nome) return; m.passos = [...(m.passos || []), { id: uid(), nome }]; toca(m); salvar('Etapa adicionada.'); };
@@ -257,7 +293,7 @@ function importar() {
       const agora = Date.now();
       /* o que vem do arquivo volta a valer, mesmo que tenha sido apagado aqui */
       for (const k of ['metas', 'revisoes', 'rodas']) for (const x of d[k] || []) { x.t = x.t || agora; if (db.apagados[x.id]) x.t = agora; delete db.apagados[x.id]; }
-      db = mesclar(db, d); tela = 'inicio'; aberta = null; salvar('Arquivo importado.');
+      if (d.perfil) d.perfil.t = agora; db = mesclar(db, d); tela = 'inicio'; aberta = null; salvar('Arquivo importado.');
     } catch (e) { aviso('Este arquivo não é um backup do Rumo.'); }
   };
   picking = Date.now(); i.click();
@@ -265,6 +301,12 @@ function importar() {
 function apagar(lista, id, msg) { db[lista] = db[lista].filter(x => x.id !== id); db.apagados[id] = Date.now(); salvar(msg); }
 
 const A = {
+  filtroIdeia: e => { filtroIdeia = e.f; render(); },
+  tema_guia: e => { tema = +e.f; render(); },
+  usarIdeia: e => { const x = IDEIAS[+e.f]; db.metas.push({ id: uid(), criada: hoje(), titulo: x.titulo, area: x.area, tipo: x.tipo, alvo: x.tipo === 'habito' ? 0 : x.alvo, inicio: 0, vezes: x.tipo === 'habito' ? Math.min(7, x.alvo || 3) : 1, unidade: x.unidade || '', porque: x.porque, lancs: [], dias: [], passos: x.etapas.map(nome => ({ id: uid(), nome })), t: Date.now() }); salvar('Meta adicionada.'); },
+  perfil: () => janela('Sua idade', campo('Idade', 'i', idade() || '', 'type="number" min="10" max="110" required inputmode="numeric"'), v => { db.perfil = { idade: Math.round(+v.i), ano: new Date().getFullYear(), t: Date.now() }; salvar('Salvo.'); }),
+  cor: e => { document.documentElement.dataset.cor = e.f; localStorage.setItem('rumo_cor', e.f); render(); },
+  instalar: async () => { convite?.prompt(); convite = null; render(); },
   ir: e => { tela = e.f; aberta = null; render(); scrollTo(0, 0); },
   abrir: e => { aberta = e.id; render(); scrollTo(0, 0); },
   voltar: () => { aberta = null; render(); },
@@ -305,6 +347,7 @@ function clique(e) {
 }
 addEventListener('click', clique);
 addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button]')) { e.preventDefault(); clique(e); } });
+document.documentElement.dataset.cor = localStorage.getItem('rumo_cor') || 'verde';
 document.documentElement.dataset.theme = localStorage.getItem('rumo_tema') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
 render();
