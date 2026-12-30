@@ -507,3 +507,207 @@ const NUMEROS = [
 ];
 const IDEIAS = [{"titulo": "Montar reserva de emergência de 6 meses", "area": "Finanças", "tipo": "etapas", "unidade": "", "porque": "Protege de imprevistos sem precisar de dívida.", "etapas": ["Somar gastos fixos do mês", "Definir valor guardado por mês", "Completar o 1º mês", "Chegar a 3 meses", "Chegar a 6 meses"], "alvo": 0}, {"titulo": "Ficar sem dívidas caras", "area": "Finanças", "tipo": "etapas", "unidade": "", "porque": "Juros altos consomem a renda que poderia virar patrimônio.", "etapas": ["Listar todas as dívidas", "Priorizar as de juros mais altos", "Renegociar o que for possível", "Quitar e não refazer"], "alvo": 0}, {"titulo": "Anotar todos os gastos", "area": "Finanças", "tipo": "habito", "unidade": "", "porque": "Saber para onde o dinheiro vai é a base do fluxo de caixa.", "etapas": ["Escolher onde anotar", "Registrar no mesmo dia", "Revisar no domingo", "Fechar o mês"], "alvo": 7}, {"titulo": "Guardar uma parte fixa do salário", "area": "Finanças", "tipo": "numero", "unidade": "meses seguidos", "porque": "Separar ao receber evita guardar só o que sobra.", "etapas": ["Escolher o percentual", "Separar no dia do pagamento", "Conferir no fim do mês", "Aumentar após reajuste"], "alvo": 12}, {"titulo": "Revisar assinaturas e contratos", "area": "Finanças", "tipo": "etapas", "unidade": "", "porque": "Cortar o que não usa libera dinheiro todo mês.", "etapas": ["Listar cobranças recorrentes", "Marcar o que não usa", "Cancelar ou negociar", "Destinar a economia a uma meta"], "alvo": 0}, {"titulo": "Cuidar do CPF e do crédito", "area": "Finanças", "tipo": "etapas", "unidade": "", "porque": "Contas em dia e dados vigiados facilitam crédito e evitam golpes.", "etapas": ["Consultar o Registrato do Banco Central", "Conferir contas e empréstimos abertos", "Ativar Cadastro Positivo se quiser", "Repetir a consulta a cada semestre"], "alvo": 0}, {"titulo": "Começar a pensar na aposentadoria", "area": "Finanças", "tipo": "etapas", "unidade": "", "porque": "Quanto mais cedo começa, mais tempo o esforço tem para render.", "etapas": ["Baixar o Meu INSS", "Conferir o extrato de contribuições (CNIS)", "Fazer a simulação", "Definir um valor mensal de longo prazo"], "alvo": 0}, {"titulo": "Estudar 2 horas por dia", "area": "Estudos", "tipo": "habito", "unidade": "", "porque": "Constância é o que sustenta a aprovação em concursos.", "etapas": ["Fixar horário", "Montar ciclo de matérias", "Resolver questões", "Revisar erros na semana"], "alvo": 7}, {"titulo": "Passar em um concurso municipal", "area": "Carreira", "tipo": "etapas", "unidade": "", "porque": "Pode trazer um cargo público na própria cidade.", "etapas": ["Conferir o edital", "Cumprir o plano de estudos", "Fazer simulados", "Fazer a prova", "Acompanhar o resultado"], "alvo": 0}, {"titulo": "Passar em um concurso federal", "area": "Carreira", "tipo": "etapas", "unidade": "", "porque": "Abre uma experiência no serviço público.", "etapas": ["Ler o edital", "Estudar Português e Matemática", "Fazer simulados", "Fazer a prova", "Registrar o resultado"], "alvo": 0}, {"titulo": "Chegar à metade da faculdade", "area": "Estudos", "tipo": "numero", "unidade": "semestres", "porque": "Metade do curso ficar para trás dá fôlego para terminar.", "etapas": ["Iniciar o 2º semestre", "Concluir o 2º semestre", "Iniciar o 3º semestre", "Concluir o 3º semestre"], "alvo": 3}, {"titulo": "Concluir a graduação", "area": "Estudos", "tipo": "numero", "unidade": "semestres", "porque": "O diploma amplia vagas e concursos disponíveis.", "etapas": ["Passar em cada semestre", "Cumprir projetos", "Entregar trabalhos finais", "Pegar o diploma"], "alvo": 6}, {"titulo": "Dominar Excel / Planilhas Google", "area": "Estudos", "tipo": "etapas", "unidade": "", "porque": "Planilhas são ferramenta diária em rotinas administrativas.", "etapas": ["Fórmulas básicas", "PROCV e funções condicionais", "Tabela dinâmica", "Gráficos", "Montar um painel próprio"], "alvo": 0}, {"titulo": "Aprender inglês", "area": "Estudos", "tipo": "habito", "unidade": "", "porque": "Pouca gente fala com fluência, então vira diferencial.", "etapas": ["Fazer teste de nível", "Praticar diariamente", "Ouvir conteúdo em inglês", "Refazer o teste em 6 meses"], "alvo": 7}, {"titulo": "Fazer cursos curtos com certificado", "area": "Estudos", "tipo": "numero", "unidade": "cursos por ano", "porque": "Cursos gratuitos fortalecem o currículo.", "etapas": ["Escolher temas", "Inscrever-se", "Concluir", "Salvar certificado"], "alvo": 4}, {"titulo": "Ler livros", "area": "Estudos", "tipo": "numero", "unidade": "livros por ano", "porque": "Leitura melhora escrita e repertório.", "etapas": ["Montar a lista", "Ler um pouco por dia", "Anotar ideias", "Avaliar no fim do ano"], "alvo": 12}, {"titulo": "Falar bem em público", "area": "Carreira", "tipo": "etapas", "unidade": "", "porque": "Comunicação clara conta em entrevistas e apresentações.", "etapas": ["Gravar uma fala curta", "Treinar semanalmente", "Apresentar um trabalho", "Pedir retorno"], "alvo": 0}, {"titulo": "Atualizar currículo e LinkedIn", "area": "Carreira", "tipo": "etapas", "unidade": "", "porque": "Perfil em dia ajuda a ser encontrado.", "etapas": ["Incluir cursos", "Revisar texto", "Criar ou ajustar perfil", "Atualizar a cada semestre"], "alvo": 0}, {"titulo": "Conseguir estágio ou vaga na área administrativa", "area": "Carreira", "tipo": "etapas", "unidade": "", "porque": "Experiência na área acelera a carreira durante o curso.", "etapas": ["Listar empresas", "Adaptar currículo", "Enviar candidaturas", "Preparar entrevista"], "alvo": 0}, {"titulo": "Aumentar a renda", "area": "Carreira", "tipo": "etapas", "unidade": "", "porque": "Mais renda encurta o prazo das outras metas.", "etapas": ["Definir o valor desejado", "Listar habilidades vendáveis", "Testar uma renda extra ou pedir evolução", "Medir o resultado em 3 meses"], "alvo": 0}, {"titulo": "Ter um plano de negócio próprio", "area": "Carreira", "tipo": "etapas", "unidade": "", "porque": "Usa o que se aprende em Gestão antes de arriscar dinheiro.", "etapas": ["Escolher a ideia", "Conversar com possíveis clientes", "Calcular custos", "Montar o canvas"], "alvo": 0}, {"titulo": "Entrada da casa própria", "area": "Bens", "tipo": "etapas", "unidade": "", "porque": "Casa própria é um dos sonhos mais citados pelos brasileiros.", "etapas": ["Pesquisar preços na região", "Definir o valor da entrada", "Guardar por mês", "Simular o financiamento"], "alvo": 0}, {"titulo": "Comprar o primeiro carro", "area": "Bens", "tipo": "etapas", "unidade": "", "porque": "Planejar evita que a parcela e a manutenção apertem o orçamento.", "etapas": ["Escolher modelo", "Calcular seguro, IPVA e manutenção", "Juntar a entrada", "Comparar ofertas"], "alvo": 0}, {"titulo": "Manter a moto em dia", "area": "Bens", "tipo": "etapas", "unidade": "", "porque": "Manutenção preventiva evita gasto maior e risco.", "etapas": ["Anotar quilometragem", "Trocar óleo no prazo", "Conferir pneus e freios", "Pagar licenciamento"], "alvo": 0}, {"titulo": "Trocar um equipamento de estudo ou trabalho", "area": "Bens", "tipo": "etapas", "unidade": "", "porque": "Comprar juntando antes evita parcelas longas.", "etapas": ["Definir o item", "Pesquisar preço", "Juntar", "Comprar à vista"], "alvo": 0}, {"titulo": "Cuidar do sorriso", "area": "Saúde", "tipo": "etapas", "unidade": "", "porque": "Cuidado com o sorriso feito com orientação profissional.", "etapas": ["Avaliação com dentista", "Fazer o tratamento em janeiro", "Seguir os cuidados", "Retorno de conferência"], "alvo": 0}, {"titulo": "Treinar na academia", "area": "Saúde", "tipo": "habito", "unidade": "", "porque": "Força e hipertrofia dependem de regularidade.", "etapas": ["Fixar os dias", "Seguir o plano", "Anotar cargas", "Rever medidas em 6 meses"], "alvo": 3}, {"titulo": "Fazer 150 minutos de atividade aeróbica", "area": "Saúde", "tipo": "habito", "unidade": "", "porque": "É o mínimo semanal recomendado pela OMS para adultos.", "etapas": ["Escolher a atividade", "Marcar os dias", "Registrar os minutos", "Aumentar aos poucos"], "alvo": 5}, {"titulo": "Correr 5 km com conforto", "area": "Saúde", "tipo": "numero", "unidade": "km", "porque": "Um alvo de distância dá motivo para continuar correndo.", "etapas": ["Alternar caminhada e corrida", "Correr 3 km", "Correr 5 km", "Melhorar o tempo"], "alvo": 5}, {"titulo": "Dormir melhor", "area": "Saúde", "tipo": "habito", "unidade": "", "porque": "Sono ajuda a memória, o treino e o humor.", "etapas": ["Fixar hora de deitar", "Reduzir tela antes de dormir", "Registrar horas", "Ajustar a rotina"], "alvo": 7}, {"titulo": "Check-up anual e dentista", "area": "Saúde", "tipo": "etapas", "unidade": "", "porque": "Prevenir é mais barato que tratar.", "etapas": ["Agendar consulta no posto ou particular", "Fazer exames pedidos", "Ir ao dentista", "Atualizar vacinas"], "alvo": 0}, {"titulo": "Doar sangue", "area": "Pessoal", "tipo": "numero", "unidade": "doações por ano", "porque": "Ajuda a manter os estoques dos hemocentros.", "etapas": ["Conferir os requisitos", "Achar o hemocentro mais próximo", "Agendar", "Doar", "Marcar a próxima"], "alvo": 2}, {"titulo": "Organizar documentos", "area": "Pessoal", "tipo": "etapas", "unidade": "", "porque": "Documento à mão evita perder prazo de concurso, emprego ou crédito.", "etapas": ["Conferir RG/CIN, CPF, título e reservista", "Digitalizar tudo", "Salvar no Drive", "Anotar validades como a da CNH"], "alvo": 0}, {"titulo": "Proteger as contas digitais", "area": "Pessoal", "tipo": "etapas", "unidade": "", "porque": "Evita golpes e perda de acesso.", "etapas": ["Ativar verificação em duas etapas", "Trocar senhas repetidas", "Revisar recuperação de conta", "Fazer backup"], "alvo": 0}, {"titulo": "Revisão mensal da vida", "area": "Pessoal", "tipo": "etapas", "unidade": "", "porque": "Acompanhar as metas mostra o que ajustar.", "etapas": ["Marcar o dia", "Olhar o progresso", "Ajustar prazos", "Escolher o foco do mês"], "alvo": 0}, {"titulo": "Tempo de qualidade com a família", "area": "Relacionamentos", "tipo": "habito", "unidade": "", "porque": "A rotina cheia apaga esses momentos se não forem marcados.", "etapas": ["Escolher o dia", "Combinar algo simples", "Deixar o celular de lado", "Repetir"], "alvo": 1}, {"titulo": "Cultivar amizades e contatos", "area": "Relacionamentos", "tipo": "etapas", "unidade": "", "porque": "Bons vínculos apoiam a vida e a carreira.", "etapas": ["Listar pessoas importantes", "Mandar mensagem", "Marcar encontro", "Participar de eventos do curso"], "alvo": 0}, {"titulo": "Fazer trabalho voluntário", "area": "Relacionamentos", "tipo": "numero", "unidade": "ações por ano", "porque": "Contribui com a cidade e amplia a convivência.", "etapas": ["Procurar entidades locais", "Escolher a causa", "Participar", "Registrar a experiência"], "alvo": 4}, {"titulo": "Fazer uma viagem planejada", "area": "Lazer", "tipo": "etapas", "unidade": "", "porque": "Descansar com dinheiro separado não vira dívida.", "etapas": ["Escolher destino", "Orçar", "Guardar por mês", "Reservar", "Viajar"], "alvo": 0}, {"titulo": "Ter um hobby sem tela", "area": "Lazer", "tipo": "habito", "unidade": "", "porque": "Lazer de verdade ajuda a manter o ritmo de estudo e trabalho.", "etapas": ["Escolher o hobby", "Reservar horário", "Praticar", "Avaliar depois de um mês"], "alvo": 1}, {"titulo": "Aprender a investir o básico", "area": "Finanças", "tipo": "etapas", "alvo": 0, "unidade": "", "porque": "Entender antes de aplicar evita erro caro.", "etapas": ["Estudar reserva, renda fixa e variável", "Escrever meu objetivo e prazo", "Comparar custos e impostos"]}, {"titulo": "Tirar passaporte ou renovar documentos", "area": "Pessoal", "tipo": "etapas", "alvo": 0, "unidade": "", "porque": "Deixa a porta aberta para oportunidades.", "etapas": ["Listar o que vence", "Juntar documentos", "Agendar"]}, {"titulo": "Criar um portfólio dos meus projetos", "area": "Carreira", "tipo": "etapas", "alvo": 0, "unidade": "", "porque": "Mostrar trabalho vale mais que descrever.", "etapas": ["Escolher 3 projetos", "Escrever o resultado de cada um", "Publicar e atualizar"]}, {"titulo": "Ensinar alguém o que aprendi", "area": "Pessoal", "tipo": "etapas", "alvo": 0, "unidade": "", "porque": "Explicar de forma simples mostra que você entendeu.", "etapas": ["Escolher um tema", "Preparar 10 minutos", "Explicar para alguém"]}, {"titulo": "Aprender a cozinhar 10 receitas", "area": "Pessoal", "tipo": "etapas", "alvo": 0, "unidade": "", "porque": "Ajuda no bolso e na saúde.", "etapas": ["Escolher as receitas", "Fazer uma por semana", "Guardar as que deram certo"]}];
 const DICAS = [["Seja específico", "Em vez de \"guardar dinheiro\", escreva quanto, até quando e para quê."], ["Divida em passos", "O primeiro passo deve ser pequeno o bastante para fazer nesta semana."], ["Planeje o obstáculo", "Use a frase \"Se acontecer tal coisa, eu vou fazer tal coisa\"."], ["Acompanhe", "Registrar o progresso ajuda a chegar. Revise uma vez por semana."], ["Poucas de cada vez", "Escolha de 1 a 3 prioridades. O resto pode esperar."], ["Falhou? Retome", "Um dia perdido não apaga o que foi feito. Volte no próximo."]];
+
+/* pesquisas acrescentadas em 30/12/2026 */
+for (const n of [
+ {
+  "tema": "Dinheiro",
+  "valor": "11,2%",
+  "indicador": "Fatia dos negativados do país que tem de 18 a 25 anos",
+  "medida": "percentual",
+  "recorte": "18 a 25 anos, novembro de 2026",
+  "ano": 2026,
+  "fonte": "Serasa",
+  "url": "https://www.serasa.com.br/limpa-nome-online/blog/mapa-da-inadimplencia-e-renogociacao-de-dividas-no-brasil/"
+ },
+ {
+  "tema": "Dinheiro",
+  "valor": "49%",
+  "indicador": "Alta nas negociações de dívidas feitas por jovens (jan–jul, contra o ano anterior)",
+  "medida": "total",
+  "recorte": "18 a 25 anos",
+  "ano": 2025,
+  "fonte": "Serasa",
+  "url": "https://www.serasa.com.br/imprensa/geracao-z-e-o-publico-que-mais-cresce-nas-negociacoes-de-dividas/"
+ },
+ {
+  "tema": "Dinheiro",
+  "valor": "13%",
+  "indicador": "Aplicam em poupança",
+  "medida": "percentual",
+  "recorte": "16 a 29 anos",
+  "ano": 2025,
+  "fonte": "Anbima/Datafolha via InfoMoney",
+  "url": "https://www.infomoney.com.br/?p=3305370"
+ },
+ {
+  "tema": "Dinheiro",
+  "valor": "10%",
+  "indicador": "Aplicam em títulos privados",
+  "medida": "percentual",
+  "recorte": "16 a 29 anos",
+  "ano": 2025,
+  "fonte": "Anbima/Datafolha via InfoMoney",
+  "url": "https://www.infomoney.com.br/?p=3305370"
+ },
+ {
+  "tema": "Dinheiro",
+  "valor": "8%",
+  "indicador": "Aplicam em fundos de investimento",
+  "medida": "percentual",
+  "recorte": "16 a 29 anos",
+  "ano": 2025,
+  "fonte": "Anbima/Datafolha via InfoMoney",
+  "url": "https://www.infomoney.com.br/?p=3305370"
+ },
+ {
+  "tema": "Dinheiro",
+  "valor": "8%",
+  "indicador": "Aplicam em criptomoedas",
+  "medida": "percentual",
+  "recorte": "16 a 29 anos",
+  "ano": 2025,
+  "fonte": "Anbima/Datafolha via InfoMoney",
+  "url": "https://www.infomoney.com.br/?p=3305370"
+ },
+ {
+  "tema": "Dinheiro",
+  "valor": "4%",
+  "indicador": "Aplicam em ações",
+  "medida": "percentual",
+  "recorte": "16 a 29 anos",
+  "ano": 2025,
+  "fonte": "Anbima/Datafolha via InfoMoney",
+  "url": "https://www.infomoney.com.br/?p=3305370"
+ },
+ {
+  "tema": "Dinheiro",
+  "valor": "51%",
+  "indicador": "Não guardam dinheiro de forma alguma",
+  "medida": "percentual",
+  "recorte": "16 a 29 anos",
+  "ano": 2025,
+  "fonte": "Anbima/Datafolha via InfoMoney",
+  "url": "https://www.infomoney.com.br/?p=3305370"
+ },
+ {
+  "tema": "Dinheiro",
+  "valor": "57%",
+  "indicador": "Têm reserva que duraria menos de 6 meses (entre quem guarda)",
+  "medida": "percentual",
+  "recorte": "16 a 29 anos",
+  "ano": 2025,
+  "fonte": "Anbima/Datafolha via InfoMoney",
+  "url": "https://www.infomoney.com.br/?p=3305370"
+ },
+ {
+  "tema": "Dinheiro",
+  "valor": "27%",
+  "indicador": "Apostaram em bets online",
+  "medida": "percentual",
+  "recorte": "16 a 29 anos",
+  "ano": 2025,
+  "fonte": "Anbima/Datafolha via InfoMoney",
+  "url": "https://www.infomoney.com.br/?p=3305370"
+ },
+ {
+  "tema": "Casa e família",
+  "valor": "50%",
+  "indicador": "Pretendem comprar um imóvel (média nacional: 41%)",
+  "medida": "percentual",
+  "recorte": "18 a 28 anos",
+  "ano": 2025,
+  "fonte": "Ipsos-Ipec/QuintoAndar",
+  "url": "https://www.ipsos.com/pt-br/node/1063746"
+ },
+ {
+  "tema": "Casa e família",
+  "valor": "47%",
+  "indicador": "Não têm dinheiro para entrada ou financiamento",
+  "medida": "percentual",
+  "recorte": "18 a 28 anos",
+  "ano": 2025,
+  "fonte": "Ipsos-Ipec/QuintoAndar",
+  "url": "https://www.ipsos.com/pt-br/node/1063746"
+ },
+ {
+  "tema": "Casa e família",
+  "valor": "56,9%",
+  "indicador": "Têm como sonho comprar a casa própria",
+  "medida": "percentual",
+  "recorte": "18 a 34 anos",
+  "ano": "ano não informado",
+  "fonte": "Agência Sebrae",
+  "url": "https://agenciasebrae.com.br/dados/ter-o-proprio-negocio-e-o-principal-sonho-da-populacao-entre-35-e-54-anos/"
+ },
+ {
+  "tema": "Planos de vida",
+  "valor": "46,9%",
+  "indicador": "Sonham viajar para o exterior",
+  "medida": "percentual",
+  "recorte": "18 a 34 anos",
+  "ano": "ano não informado",
+  "fonte": "Agência Sebrae",
+  "url": "https://agenciasebrae.com.br/dados/ter-o-proprio-negocio-e-o-principal-sonho-da-populacao-entre-35-e-54-anos/"
+ },
+ {
+  "tema": "Planos de vida",
+  "valor": "43,8%",
+  "indicador": "Sonham ter o próprio negócio",
+  "medida": "percentual",
+  "recorte": "18 a 34 anos",
+  "ano": "ano não informado",
+  "fonte": "Agência Sebrae",
+  "url": "https://agenciasebrae.com.br/dados/ter-o-proprio-negocio-e-o-principal-sonho-da-populacao-entre-35-e-54-anos/"
+ },
+ {
+  "tema": "Renda",
+  "valor": "16,6%",
+  "indicador": "Estão começando um negócio (empreendedorismo inicial)",
+  "medida": "percentual",
+  "recorte": "18 a 24 anos",
+  "ano": 2025,
+  "fonte": "GEM/Sebrae",
+  "url": "https://sebraepr.com.br/wp-content/uploads/2026/04/GEM-Apresentacao-Global-Entrepreneurship-Monitor-2025.pdf"
+ },
+ {
+  "tema": "Renda",
+  "valor": "4,9%",
+  "indicador": "Têm negócio já estabelecido",
+  "medida": "percentual",
+  "recorte": "18 a 24 anos",
+  "ano": 2025,
+  "fonte": "GEM/Sebrae",
+  "url": "https://sebraepr.com.br/wp-content/uploads/2026/04/GEM-Apresentacao-Global-Entrepreneurship-Monitor-2025.pdf"
+ },
+ {
+  "tema": "Casa e família",
+  "valor": "31,4%",
+  "indicador": "Vivem em união (homens 24,8%, mulheres 38,1%)",
+  "medida": "percentual",
+  "recorte": "Brasil, 20 a 24 anos",
+  "ano": 2022,
+  "fonte": "IBGE (cálculo sobre a tabela 10185)",
+  "url": "https://sidra.ibge.gov.br/tabela/10185"
+ },
+ {
+  "tema": "Casa e família",
+  "valor": "32,4%",
+  "indicador": "Mulheres que já são mães",
+  "medida": "percentual",
+  "recorte": "Brasil, mulheres de 20 a 24 anos",
+  "ano": 2022,
+  "fonte": "IBGE (cálculo sobre a tabela 10076)",
+  "url": "https://sidra.ibge.gov.br/tabela/10076"
+ },
+ {
+  "tema": "Casa e família",
+  "valor": "65,2%",
+  "indicador": "Moram em casa própria da família (27,8% em aluguel)",
+  "medida": "percentual",
+  "recorte": "Brasil, domicílios com moradores de 20 a 24 anos",
+  "ano": 2022,
+  "fonte": "IBGE (cálculo sobre a tabela 9938)",
+  "url": "https://sidra.ibge.gov.br/tabela/9938"
+ }
+]) { let t = NUMEROS.find(x => x.tema === n.tema); if (!t) NUMEROS.push(t = { tema: n.tema, itens: [] }); t.itens.unshift(n); }
