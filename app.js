@@ -40,10 +40,17 @@ async function entrarComSenha(pass) {
   if (!raw) await gravar();
   render(); window.onOpen(); atualizarFipe(); setTimeout(atualizarFipe, 6000); atualizarVivo(); saldoInfo = { estado: '' }; setTimeout(ligarSaldo, 400);
 }
+/* na primeira entrada com senha, oferece ligar a digital (uma vez só) */
+async function oferecerDigital() {
+  if (temDigital() || localStorage.getItem('rumo_semdigital') || !window.PublicKeyCredential) return;
+  if (!await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(() => false) || locked || $('#dlg').open) return;
+  localStorage.setItem('rumo_semdigital', '1');
+  janela('Entrar com a digital?', '<p class="small mute">Da próxima vez o app já abre pedindo a sua digital. A senha continua valendo.</p>', () => { ativarDigital(); }, 'Ativar digital');
+}
 function trancar() { locked = true; db = key = null; secret = ''; aberta = null; if ($('#dlg').open) $('#dlg').close(); $('#dlg').innerHTML = ''; window.onLock(); render(); }
 let visto = Date.now();
 ['pointerdown', 'keydown', 'scroll'].forEach(e => addEventListener(e, () => { if (!locked && Date.now() - visto > 6e5) return trancar(); visto = Date.now(); }, { passive: true, capture: true }));
-const conferir = () => { if (!locked && Date.now() - visto > 6e5 && Date.now() - picking > 12e4) trancar(); };
+const conferir = () => { if (!locked && Date.now() - visto > 6e5 && Date.now() - picking > 12e4) { trancar(); autoDigital(); } };
 setInterval(conferir, 20000); addEventListener('visibilitychange', conferir);
 
 /* ---------- digital (WebAuthn PRF) ---------- */
@@ -64,13 +71,20 @@ async function ativarDigital() {
     render(); aviso('Digital ativada neste aparelho.');
   } catch (e) { aviso(e.message === 'sem-prf' ? 'Este aparelho não permite entrar com a digital aqui.' : 'Não foi possível ativar a digital.'); }
 }
-async function entrarComDigital() {
+let pedindoDigital = false;
+async function entrarComDigital(auto) {
+  if (pedindoDigital || !locked) return;
+  pedindoDigital = true;
   try {
     const b = JSON.parse(localStorage.getItem(BIO));
     const pass = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(b.iv) }, await prfKey(await prf(unb64(b.id))), unb64(b.data)));
     await entrarComSenha(pass);
-  } catch (e) { aviso('Não entrou com a digital. Use a senha.'); }
+  } catch (e) { if (auto !== true) aviso('Não entrou com a digital. Use a senha.'); }
+  pedindoDigital = false;
 }
+/* com a digital ligada, a tela de entrada já pede o dedo sozinha */
+const autoDigital = () => { if (locked && temDigital() && !document.hidden) entrarComDigital(true); };
+addEventListener('load', autoDigital);
 
 /* ---------- telas ---------- */
 function telaTrava() {
@@ -82,7 +96,8 @@ function telaTrava() {
   $('#trava').onsubmit = async e => {
     e.preventDefault(); const p = $('#s1').value;
     if (novo && p !== $('#s2').value) return aviso('As senhas estão diferentes.');
-    try { await entrarComSenha(p); } catch (x) { aviso('Senha incorreta.'); }
+    try { await entrarComSenha(p); } catch (x) { return aviso('Senha incorreta.'); }
+    oferecerDigital();
   };
 }
 const ativas = () => db.metas.filter(m => !m.feita);
@@ -396,7 +411,7 @@ const A = {
   voltar: () => { aberta = null; render(); },
   filtro: e => { filtro = e.f; render(); },
   tema: () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; localStorage.setItem('rumo_tema', t); },
-  trancar, digital: entrarComDigital, ativarDigital, importar,
+  trancar, digital: () => entrarComDigital(), ativarDigital, importar,
   tirarDigital: () => { localStorage.removeItem(BIO); render(); aviso('Digital desativada.'); },
   fechar: () => $('#dlg').close(),
   nova: () => editar({ tipo: 'dinheiro', area: 'Finanças' }),
